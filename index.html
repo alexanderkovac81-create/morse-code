@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morse code translator</title>
+<meta name="theme-color" content="#0c3f4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Morse">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--sea:#0c3f4a;--deep:#082d36;--tape:#f8de6b;--ink:#10262b;--foam:#eaf6f4;--soft:#a9d0d0;--hot:#ff6a4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:var(--foam);color-scheme:dark;font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+section{padding:28px max(16px,calc((100vw - 1100px)/2))}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:24px}
+p{margin:0}
+button{font:600 16px/1 Barlow,system-ui,sans-serif;min-height:44px;padding:0 20px;border-radius:6px;border:2px solid var(--soft);background:none;color:var(--foam);cursor:pointer}
+button:hover{border-color:var(--foam)}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+</head>
+<body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px 32px;align-items:center}
+.top label{display:block;color:var(--soft);margin:14px 0 6px}
+textarea{width:100%;min-height:112px;resize:vertical;padding:14px;border:0;border-radius:6px;background:var(--foam);color:var(--ink);font:600 20px/1.4 Barlow,system-ui,sans-serif}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tabs{display:flex;margin-top:16px;max-width:340px}
+.tabs button{flex:1;border-radius:0}.tabs button:first-child{border-radius:6px 0 0 6px;border-right:0}.tabs button:last-child{border-radius:0 6px 6px 0}
+.tabs [aria-pressed=true]{background:var(--foam);border-color:var(--foam);color:var(--ink)}
+.how{margin-top:16px;font-size:18px;max-width:36em}
+#meter{height:10px;border-radius:5px;background:var(--deep);margin-top:16px;overflow:hidden}
+#meter i{display:block;height:100%;width:100%;background:var(--tape);transform:scaleX(0);transform-origin:left}
+#play,#mic{background:var(--hot);border-color:var(--hot);color:#240a04;min-width:120px}[hidden]{display:none!important}
+#lamp{width:100%;display:block}
+#glass{fill:#38565c}#rays{opacity:0}
+.on #glass{fill:#fff3b8}.on #rays{opacity:1}
+#note{color:var(--tape);min-height:1.55em;margin-top:8px}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}#lamp{width:120px;margin:auto;order:-1}}
+</style>
+<section class="top">
+  <div>
+    <h1>Morse code translator</h1>
+    <div class="tabs">
+      <button id="tsend" aria-pressed="true">Send</button><button id="tear" aria-pressed="false">Listen</button>
+    </div>
+    <div id="send">
+    <label for="msg">Type a message, or paste Morse to turn it back into words</label>
+    <textarea id="msg" maxlength="600" spellcheck="false">Hello out there</textarea>
+    <div class="go">
+      <button id="play">Play</button>
+      <button id="copy">Copy Morse</button>
+      <button id="clear">Clear</button>
+    </div>
+    </div>
+    <div id="ear" hidden>
+      <p class="how">Hold the phone near the beeps. The words appear below as they come in.</p>
+      <div class="go">
+        <button id="mic">Start listening</button>
+        <button id="pick">Open a recording</button>
+        <button id="copyt">Copy text</button>
+        <button id="wipe">Clear</button>
+      </div>
+      <input id="rec" type="file" accept="audio/*,.m4a,.mp3,.wav" aria-label="Morse recording" hidden>
+      <div id="meter" aria-hidden="true"><i></i></div>
+    </div>
+    <p id="note" role="status"></p>
+  </div>
+  <svg id="lamp" viewBox="0 0 170 210" role="img" aria-label="Signal lamp that flashes with the message">
+    <g id="rays" stroke="#fff3b8" stroke-width="5" stroke-linecap="round"><path d="M85 4v12M27 27l9 9M143 27l-9 9M3 85h12M155 85h12"/></g>
+    <path d="M36 92v50a49 49 0 0 0 98 0V92" fill="none" stroke="#c9973a" stroke-width="9"/>
+    <path d="M78 186h14v14H78z" fill="#a87a28"/><rect x="48" y="196" width="74" height="12" rx="4" fill="#c9973a"/>
+    <circle cx="85" cy="85" r="62" fill="#c9973a"/><path d="M85 147a62 62 0 0 0 53-94 62 62 0 0 1-97 75 62 62 0 0 0 44 19z" fill="#a87a28"/>
+    <circle cx="85" cy="85" r="51" fill="#5d4312"/><circle id="glass" cx="85" cy="85" r="46"/>
+    <g stroke="#5d4312" stroke-width="3" opacity=".6"><path d="M45 62h80M39 85h92M45 108h80"/></g>
+    <circle cx="29" cy="92" r="8" fill="#e6bb62"/><circle cx="141" cy="92" r="8" fill="#e6bb62"/>
+  </svg>
+</section>
+
+<style>
+.strip{background:var(--tape);color:var(--ink)}
+#tape{display:flex;flex-wrap:wrap;gap:18px 40px;max-height:46vh;overflow-y:auto;min-height:56px}
+.w{display:flex;flex-wrap:wrap;gap:14px 18px}
+.l{display:grid;gap:6px;justify-items:center;font-weight:600;font-size:18px;line-height:1}
+.m{display:flex;gap:5px;align-items:center;height:14px}
+.m i{height:12px;width:12px;border-radius:6px;background:currentColor}.m i.d{width:34px}
+.l.now{color:#b3260c}
+#plain{font-size:18px;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:20px;padding-top:14px;border-top:2px dashed #b79a2b}
+.hear{display:flex;flex-direction:column}
+.hear #plain{order:-1;margin:0 0 20px;padding:0 0 14px;border-top:0;border-bottom:2px dashed #b79a2b;font-weight:600;font-size:26px;line-height:1.3}
+</style>
+<section class="strip" id="strip">
+  <div id="tape" tabindex="0" aria-label="Message in Morse"></div>
+  <p id="plain"></p>
+</section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 40px;background:var(--deep)}
+.set label{display:flex;justify-content:space-between;gap:12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--tape);margin:0}
+.tick{display:flex;flex-wrap:wrap;gap:0 24px}
+.set .tick label{align-items:center;justify-content:start;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--tape);margin:0}
+</style>
+<section class="set" id="set">
+  <div><label for="wpm"><span>Speed</span><output id="wpmv"></output></label><input id="wpm" type="range" min="5" max="25" value="12"></div>
+  <div><label for="hz"><span>Pitch</span><output id="hzv"></output></label><input id="hz" type="range" min="300" max="1000" step="20" value="600"></div>
+  <div class="tick"><label><input id="snd" type="checkbox" checked>Sound</label><label><input id="lit" type="checkbox" checked>Flashing lamp</label><label><input id="rep" type="checkbox">Repeat</label></div>
+</section>
+
+<style>
+#chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:18px}
+#chart button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;border:0;background:#155361;font-size:19px}
+#chart button:hover{background:#1d6677}
+#chart .m{gap:3px;color:var(--tape)}#chart .m i{width:6px;height:6px}#chart .m i.d{width:15px}
+</style>
+<section>
+  <h2>Tap a letter to hear it</h2>
+  <div id="chart"></div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const CODE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.','.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.','!':'-.-.--','/':'-..-.','(':'-.--.',')':'-.--.-','&':'.-...',':':'---...',';':'-.-.-.','=':'-...-','+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.','$':'...-..-','@':'.--.-.'};
+const BACK=Object.fromEntries(Object.entries(CODE).map(([k,v])=>[v,k]));
+// Signals sent as one run, with no gap between the letters
+Object.assign(BACK,{'...---...':'SOS','...-.-':'SK','-.-.-':'KA','........':'[mistake]'});
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const marks=c=>'<span class="m" aria-hidden="true">'+[...c].map(x=>x==='-'?'<i class="d"></i>':'<i></i>').join('')+'</span>';
+
+// Returns words, each a list of [character, code]
+function translate(raw){
+  const s=raw.replace(/[–—−_]/g,'-').replace(/[·•∙]/g,'.').replace(/…/g,'...');
+  if(/^[\s.\-\/|]+$/.test(s)&&/[.\-]/.test(s)){
+    const words=s.trim().split(/\s*[\/|\n]\s*|\s{3,}/).map(w=>w.split(/\s+/).filter(Boolean).map(c=>[BACK[c]||'□',c])).filter(w=>w.length);
+    return {words,back:true,bad:words.flat().filter(l=>l[0]==='□').map(l=>l[1])};
+  }
+  const bad=new Set();
+  const t=raw.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—−]/g,'-').replace(/…/g,'...').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+  const words=t.split(/\s+/).map(w=>[...w].flatMap(c=>Object.hasOwn(CODE,c)?[[c,CODE[c]]]:(bad.add(c),[]))).filter(w=>w.length);
+  return {words,back:false,bad:[...bad]};
+}
+
+// ---- Listening: finds a steady tone in the sound and times its beeps ----
+class Ear{
+  constructor(rate){
+    this.r=rate;this.hop=Math.round(rate*.005);this.win=this.hop*4;
+    this.f=[];for(let f=300;f<=1100;f+=40)this.f.push(f);
+    this.co=this.f.map(f=>2*Math.cos(2*Math.PI*f/rate));
+    this.sc=this.f.map(()=>0);this.buf=new Float32Array(this.win);this.n=0;this.fill=0;
+    this.peak=0;this.floor=0;this.on=false;this.t=0;this.last=0;this.bin=0;
+    this.done=[];this.seg=[];this.unit=.1;this.level=0;
+    this.fl=[this.bq(280,1),this.bq(280,1),this.bq(1250,0),this.bq(1250,0)];
+  }
+  bq(fc,high){
+    const w=2*Math.PI*fc/this.r,c=Math.cos(w),a=Math.sin(w)/1.414,k=1+a,b=high?(1+c)/2:(1-c)/2;
+    return {b0:b/k,b1:(high?-2:2)*b/k,a1:-2*c/k,a2:(1-a)/k,x1:0,x2:0,y1:0,y2:0};
+  }
+  feed(s){
+    for(let i=0;i<s.length;i++){
+      let v=s[i];
+      for(const q of this.fl){const y=q.b0*(v+q.x2)+q.b1*q.x1-q.a1*q.y1-q.a2*q.y2;q.x2=q.x1;q.x1=v;q.y2=q.y1;q.y1=y;v=y}
+      this.buf[this.n]=v;this.n=(this.n+1)%this.win;
+      if(++this.fill>=this.win&&this.fill%this.hop===0)this.step();
+    }
+  }
+  step(){
+    const N=this.win,b=this.buf,p=[];let e=1e-12;
+    for(let i=0;i<N;i++)e+=b[i]*b[i];
+    let top=0;
+    for(let k=0;k<this.co.length;k++){
+      const c=this.co[k];let s1=0,s2=0;
+      for(let i=0,j=this.n;i<N;i++){const s0=b[j]+c*s1-s2;s2=s1;s1=s0;if(++j===N)j=0}
+      p[k]=Math.max(0,s1*s1+s2*s2-c*s1*s2);
+      this.sc[k]+=(p[k]-this.sc[k])*.012;
+      if(this.sc[k]>this.sc[top])top=k;
+    }
+    if(this.sc[top]>this.sc[this.bin]*1.5)this.bin=top;
+    const m=2*Math.sqrt(p[this.bin])/N,pure=2*p[this.bin]/(N*e);
+    this.t=this.fill/this.r;
+    this.peak=m>this.peak?this.peak+(m-this.peak)*.5:this.peak*.9985;
+    this.floor=m<this.floor?this.floor+(m-this.floor)*.3:this.floor+(m-this.floor)*.002;
+    this.level=m;
+    const cut=this.floor+(this.peak-this.floor)*(this.on?.42:.52);
+    const on=m>cut&&m>.0008&&m>this.floor*2.5&&pure>(this.on?.25:.45);
+    if(on)this.hz=this.f[this.bin];
+    if(on!==this.on){
+      const d=this.t-this.last,s=this.seg;
+      if(on){if(s.length)s.push(-d)}          // gaps are negative
+      else if(d<.022)s.pop();                  // too short: a click
+      else if(s.length>1&&-s[s.length-1]<.014){const g=-s.pop();s[s.length-1]+=g+d} // tiny dropout
+      else s.push(d);
+      // a popped click leaves its gap behind: time runs from the last real beep
+      if(on||d>=.022)this.last=this.t;else this.last=this.end||0;
+      if(!on)this.end=this.last;
+      this.on=on;
+    }
+    if(!this.on&&this.seg.length&&this.t-this.last>3)this.flush();
+  }
+  flush(){
+    if(this.seg.length){const r=decodeTimes(this.seg,this.unit);this.unit=r.unit;if(r.words.length)this.done.push(r)}
+    this.seg=[];
+  }
+  read(){
+    const now=this.seg.length?decodeTimes(this.seg,this.unit):null,all=now&&now.words.length?[...this.done,now]:this.done;
+    return {words:all.flatMap(r=>r.words),wpm:all.length?Math.round(1.2/all[all.length-1].unit):0,hz:this.hz};
+  }
+}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+// Splits a list of lengths into short and long, or returns null if they are all alike
+function split(a,ratio){
+  let lo=Math.min(...a),hi=Math.max(...a),cut=0,s,l;
+  if(hi/lo<ratio)return null;
+  for(let i=0;i<8;i++){cut=Math.sqrt(lo*hi);s=a.filter(x=>x<=cut);l=a.filter(x=>x>cut);if(!l.length||!s.length)return null;lo=mean(s);hi=mean(l)}
+  return hi/lo<ratio?null:{lo,hi,cut};
+}
+// seg = beep, -gap, beep, ... in seconds
+function decodeTimes(seg,prior){
+  let s=seg.length%2?[...seg]:seg.slice(0,-1);
+  const marks=x=>x.filter(v=>v>0),gaps=x=>x.filter(v=>v<0).map(v=>-v);
+  if(!s.length)return {words:[],unit:prior};
+  const c=split(marks(s),1.8),g=gaps(s);
+  let unit,cut;
+  if(c){unit=(c.lo+c.hi/3)/2;cut=c.cut}
+  else{
+    const m=mean(marks(s)),dash=g.length&&m>1.9*Math.min(...g)||m>2*prior;
+    unit=dash?m/3:m;cut=dash?0:1e9;
+  }
+  const wide=g.filter(x=>x>2*unit),w=wide.length>2&&split(wide,1.7);
+  const wordCut=w&&w.lo>2.2*unit?w.cut:5*unit;
+  const words=[[]];let code='';
+  const end=()=>{if(code)words[words.length-1].push([BACK[code]||'□',code]);code=''};
+  for(const v of s){
+    if(v>0)code+=v>cut?'-':'.';
+    else if(-v>2*unit){end();if(-v>wordCut)words.push([])}
+  }
+  end();
+  return {words:words.filter(x=>x.length),unit};
+}
+
+let cur={words:[]},ctx,osc,gain,raf=0,playing=false;
+
+let hearing=false,heard=[],ear=null,mic=null,job=0;
+function tape(words){$('tape').innerHTML=words.map(w=>'<span class="w">'+w.map(([c,m])=>'<span class="l">'+marks(m)+esc(c)+'</span>').join('')+'</span>').join('')}
+const say=words=>words.map(w=>w.map(l=>l[0]).join('')).join(' ');
+function render(){
+  stop();
+  cur=translate($('msg').value);
+  if(hearing)return;
+  tape(cur.words);
+  $('plain').textContent=cur.words.length?(cur.back?say(cur.words):morse()):'Your message will show up here.';
+  $('copy').textContent=cur.back?'Copy text':'Copy Morse';
+  $('note').textContent=cur.bad.length?(cur.back?'Not a known letter: ':'No Morse for, so skipped: ')+cur.bad.join('  '):'';
+}
+const morse=()=>cur.words.map(w=>w.map(l=>l[1]).join(' ')).join(' / ');
+
+function lamp(on){$('lamp').classList.toggle('on',on&&$('lit').checked)}
+function stop(){
+  cancelAnimationFrame(raf);
+  if(osc){try{osc.stop()}catch(e){}osc.disconnect();gain.disconnect();osc=null}
+  playing=false;lamp(false);$('play').textContent='Play';
+  document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));
+}
+// Standard timing: dash 3 units, gap 1 inside a letter, 3 between letters, 7 between words
+function play(words,main){
+  stop();deaf();
+  if(!words.length)return;
+  session('playback');
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  ctx.resume();
+  const u=1.2/$('wpm').value,ev=[];
+  let t=ctx.currentTime+.12,n=0;
+  osc=ctx.createOscillator();gain=ctx.createGain();
+  osc.frequency.value=$('hz').value;gain.gain.value=0;
+  osc.connect(gain).connect(ctx.destination);osc.start();
+  const vol=$('snd').checked?.35:0;
+  for(const w of words){
+    for(const [,code] of w){
+      for(const c of code){
+        const d=c==='-'?3*u:u;
+        gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(vol,t+.006);
+        gain.gain.setValueAtTime(vol,t+d-.006);gain.gain.linearRampToValueAtTime(0,t+d);
+        ev.push([t,t+d,n]);t+=d+u;
+      }
+      n++;t+=2*u;
+    }
+    t+=4*u;
+  }
+  playing=true;
+  if(main)$('play').textContent='Stop';
+  const els=main?[...document.querySelectorAll('#tape .l')]:[],box=$('tape');
+  let k=0,last=-1;
+  const tick=()=>{
+    const now=ctx.currentTime;
+    while(k<ev.length&&now>=ev[k][1])k++;
+    if(k===ev.length){
+      lamp(false);
+      if(main&&$('rep').checked){if(now>=t)return play(words,true)}
+      else return stop();
+    }else{
+      const e=ev[k];lamp(now>=e[0]);
+      if(now>=e[0]&&e[2]!==last){
+        els[last]?.classList.remove('now');last=e[2];
+        const el=els[last];
+        if(el){el.classList.add('now');
+          const a=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+          if(a.bottom>b.bottom||a.top<b.top)box.scrollTop+=a.top-b.top-8}
+      }
+    }
+    raf=requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+// iPhones need telling whether the page is playing or recording
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+let shown='';
+function showHeard(){
+  const x=ear?ear.read():{words:[]},all=[...heard,...x.words],key=JSON.stringify(all);
+  if(key===shown)return x;
+  shown=key;tape(all);$('tape').scrollTop=1e6;
+  $('plain').textContent=all.length?say(all):'Nothing heard yet.';
+  return x;
+}
+function deaf(){
+  job++;
+  if(ear){ear.flush();heard=[...heard,...ear.read().words];ear=null;if(hearing)showHeard()}
+  if(mic){mic.node.onaudioprocess=null;mic.stream.getTracks().forEach(t=>t.stop());mic.ctx.close();mic.lock?.release().catch(()=>{});mic=null;$('note').textContent=''}
+  $('mic').textContent='Start listening';$('mic').disabled=false;
+  $('meter').firstChild.style.transform='';lamp(false);
+}
+async function listen(){
+  stop();deaf();
+  const me=job;
+  if(!navigator.mediaDevices?.getUserMedia){$('note').textContent='This browser has no microphone access here.';return}
+  $('mic').disabled=true;$('note').textContent='Waiting for the microphone…';
+  let stream;
+  try{
+    session('play-and-record');
+    // Voice clean-up is switched off because it treats steady beeps as noise
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  }catch(e){
+    if(me!==job)return;
+    $('mic').disabled=false;
+    $('note').textContent=e.name==='NotFoundError'?'No microphone was found.':"The microphone is blocked. Allow it for this site in your phone or browser settings. Inside the Claude phone app it isn't available, so use the Home Screen version there.";
+    return;
+  }
+  if(me!==job){stream.getTracks().forEach(t=>t.stop());return}
+  const c=new (window.AudioContext||window.webkitAudioContext)();c.resume();
+  const node=c.createScriptProcessor(1024,1,1);
+  ear=new Ear(c.sampleRate);mic={ctx:c,stream,node,lock:null};
+  const mine=ear;let k=0;
+  node.onaudioprocess=e=>{
+    if(ear!==mine)return;
+    mine.feed(e.inputBuffer.getChannelData(0));
+    lamp(mine.on);
+    if(++k%5)return;
+    $('meter').firstChild.style.transform='scaleX('+Math.min(1,Math.max(0,1+Math.log10(mine.level+1e-6)/3.2))+')';
+    const x=showHeard();
+    const n='Listening.'+(x.words.length?' About '+x.wpm+' words a minute at '+x.hz+' Hz.':'');
+    if($('note').textContent!==n)$('note').textContent=n;
+  };
+  c.createMediaStreamSource(stream).connect(node);node.connect(c.destination);
+  stream.getTracks()[0].onended=()=>{if(ear===mine)deaf()};
+  $('mic').disabled=false;$('mic').textContent='Stop listening';
+  try{const l=await navigator.wakeLock?.request('screen');if(ear===mine)mic.lock=l;else l?.release()}catch(e){}
+}
+async function openFile(f){
+  stop();deaf();
+  const me=job;$('note').textContent='Reading the recording…';
+  try{
+    const c=new (window.AudioContext||window.webkitAudioContext)(),a=await c.decodeAudioData(await f.arrayBuffer());c.close();
+    if(me!==job)return;
+    const d=a.getChannelData(0),x=new Ear(a.sampleRate),n=a.sampleRate*5;
+    for(let i=0;i<d.length;i+=n){x.feed(d.subarray(i,i+n));await new Promise(r=>setTimeout(r));if(me!==job)return}
+    x.feed(new Float32Array(a.sampleRate/4));x.flush();
+    const w=x.read().words;heard=[...heard,...w];showHeard();
+    $('note').textContent=w.length?'Recording translated.':'No Morse beeps found in that recording.';
+  }catch(e){if(me===job)$('note').textContent="That file couldn't be opened as sound."}
+}
+function side(h){
+  stop();deaf();hearing=h;
+  $('tsend').setAttribute('aria-pressed',!h);$('tear').setAttribute('aria-pressed',h);
+  $('send').hidden=h;$('ear').hidden=!h;$('set').hidden=h;$('strip').classList.toggle('hear',h);
+  $('note').textContent='';
+  if(h){shown='';showHeard()}else render();
+}
+async function copy(text){
+  if(!text)return;
+  try{await navigator.clipboard.writeText(text);$('note').textContent='Copied.'}
+  catch(e){getSelection().selectAllChildren($('plain'));$('note').textContent='Copy was blocked. The text is selected, so copy it by hand.'}
+}
+$('tsend').addEventListener('click',()=>side(false));
+$('tear').addEventListener('click',()=>side(true));
+$('mic').addEventListener('click',()=>mic?deaf():listen());
+$('pick').addEventListener('click',()=>$('rec').click());
+$('rec').addEventListener('change',()=>{const f=$('rec').files[0];if(f)openFile(f);$('rec').value=''});
+$('copyt').addEventListener('click',()=>copy($('plain').textContent==='Nothing heard yet.'?'':$('plain').textContent));
+$('wipe').addEventListener('click',()=>{heard=[];if(ear)ear=Object.assign(ear,{done:[],seg:[]});showHeard()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mic)deaf()});
+function labels(){$('wpmv').textContent=$('wpm').value+' words a minute';$('hzv').textContent=$('hz').value+' Hz'}
+
+$('msg').addEventListener('input',render);
+$('play').addEventListener('click',()=>playing&&$('play').textContent==='Stop'?stop():play(cur.words,true));
+$('clear').addEventListener('click',()=>{$('msg').value='';$('msg').dispatchEvent(new Event('input',{bubbles:true}));$('msg').focus()});
+$('copy').addEventListener('click',()=>copy(cur.words.length?$('plain').textContent:''));
+$('wpm').addEventListener('input',()=>{labels();stop()});
+$('hz').addEventListener('input',()=>{labels();if(osc)osc.frequency.value=$('hz').value});
+$('snd').addEventListener('change',stop);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)$('lit').checked=false;
+$('chart').innerHTML=Object.entries(CODE).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)).map(([c,m])=>`<button data-c="${esc(c)}" aria-label="Hear ${esc(c)}">${esc(c)}${marks(m)}</button>`).join('');
+$('chart').addEventListener('click',e=>{const b=e.target.closest('button');if(b)play([[[b.dataset.c,CODE[b.dataset.c]]]],false)});
+labels();render();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
