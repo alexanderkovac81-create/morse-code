@@ -39,7 +39,12 @@ textarea{width:100%;min-height:112px;resize:vertical;padding:14px;border:0;borde
 .how{margin-top:16px;font-size:18px;max-width:36em}
 #meter{height:10px;border-radius:5px;background:var(--deep);margin-top:16px;overflow:hidden}
 #meter i{display:block;height:100%;width:100%;background:var(--tape);transform:scaleX(0);transform-origin:left}
-#play,#mic{background:var(--hot);border-color:var(--hot);color:#240a04;min-width:120px}[hidden]{display:none!important}
+#view{position:relative;margin-top:16px;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:4/3}
+#vid{width:100%;height:100%;object-fit:cover;display:block}
+#view b{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--tape);border-radius:50%;box-shadow:0 0 0 2px #0008}
+#view b.lit{border-color:var(--hot)}
+#zoomer{position:absolute;inset:auto 0 0;margin:0;padding:0 14px;display:flex;gap:12px;align-items:center;background:#000a;color:#fff}
+#play,#mic,#cam{background:var(--hot);border-color:var(--hot);color:#240a04;min-width:120px}[hidden]{display:none!important}
 #lamp{width:100%;display:block}
 #glass{fill:#38565c}#rays{opacity:0}
 .on #glass{fill:#fff3b8}.on #rays{opacity:1}
@@ -50,26 +55,32 @@ textarea{width:100%;min-height:112px;resize:vertical;padding:14px;border:0;borde
   <div>
     <h1>Morse code translator</h1>
     <div class="tabs">
-      <button id="tsend" aria-pressed="true">Send</button><button id="tear" aria-pressed="false">Listen</button>
+      <button id="tsend" aria-pressed="true">Send</button><button id="tear" aria-pressed="false">Receive</button>
     </div>
     <div id="send">
     <label for="msg">Type a message, or paste Morse to turn it back into words</label>
     <textarea id="msg" maxlength="600" spellcheck="false">Hello out there</textarea>
     <div class="go">
       <button id="play">Play</button>
+      <button id="loc">Add my location</button>
       <button id="copy">Copy Morse</button>
       <button id="clear">Clear</button>
     </div>
     </div>
     <div id="ear" hidden>
-      <p class="how">Hold the phone near the beeps. The words appear below as they come in.</p>
+      <p class="how">Listen for beeps, or point the camera at a flashing light. The words appear below as they come in.</p>
       <div class="go">
-        <button id="mic">Start listening</button>
+        <button id="mic">Listen for beeps</button>
+        <button id="cam">Watch a light</button>
         <button id="pick">Open a recording</button>
         <button id="copyt">Copy text</button>
         <button id="wipe">Clear</button>
       </div>
       <input id="rec" type="file" accept="audio/*,.m4a,.mp3,.wav" aria-label="Morse recording" hidden>
+      <div id="view" hidden>
+        <video id="vid" playsinline muted></video><b></b>
+        <label id="zoomer" for="zoom" hidden>Zoom<input id="zoom" type="range"></label>
+      </div>
       <div id="meter" aria-hidden="true"><i></i></div>
     </div>
     <p id="note" role="status"></p>
@@ -94,12 +105,14 @@ textarea{width:100%;min-height:112px;resize:vertical;padding:14px;border:0;borde
 .m i{height:12px;width:12px;border-radius:6px;background:currentColor}.m i.d{width:34px}
 .l.now{color:#b3260c}
 #plain{font-size:18px;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:20px;padding-top:14px;border-top:2px dashed #b79a2b}
+#map{display:inline-block;margin-top:14px;padding:10px 0;color:var(--ink);font-weight:600}
 .hear{display:flex;flex-direction:column}
 .hear #plain{order:-1;margin:0 0 20px;padding:0 0 14px;border-top:0;border-bottom:2px dashed #b79a2b;font-weight:600;font-size:26px;line-height:1.3}
 </style>
 <section class="strip" id="strip">
   <div id="tape" tabindex="0" aria-label="Message in Morse"></div>
   <p id="plain"></p>
+  <a id="map" hidden>Open this location in Maps</a>
 </section>
 
 <style>
@@ -215,6 +228,34 @@ class Ear{
     return {words:all.flatMap(r=>r.words),wpm:all.length?Math.round(1.2/all[all.length-1].unit):0,hz:this.hz};
   }
 }
+// ---- Watching: times how long a light stays bright. Shares the decoding with Ear ----
+class Eye{
+  constructor(){this.done=[];this.seg=[];this.unit=.15;this.on=false;this.last=0;this.t=null;this.level=0}
+  // v = brightness 0-255 inside the circle, t = time in seconds
+  feed(v,t){
+    if(this.t===null){this.peak=this.floor=v;this.last=t}
+    const dt=Math.min(.2,Math.max(0,t-(this.t??t))),k=dt/4;
+    this.t=t;this.level=v;
+    this.peak=v>this.peak?v:this.peak+(v-this.peak)*k;
+    this.floor=v<this.floor?v:this.floor+(v-this.floor)*k;
+    const gap=this.peak-this.floor,on=gap>18&&v>this.floor+gap*(this.on?.42:.58),s=this.seg;
+    if(on!==this.on){
+      const d=t-this.last;
+      if(on){if(s.length)s.push(-d)}else s.push(d);
+      this.last=t;this.on=on;
+    }
+    // Lit this long means the camera moved or a lamp was left on, not a dash
+    if(this.on&&t-this.last>2.5){this.on=false;this.floor=this.peak=v;if(s.length)s.pop();this.last=t}
+    if(!this.on&&s.length&&t-this.last>3)this.flush();
+  }
+}
+Eye.prototype.flush=Ear.prototype.flush;Eye.prototype.read=Ear.prototype.read;Object.defineProperty(Eye.prototype,'f',{value:[]});
+// Finds a position such as N49.1234 W114.1234 in the text
+function findPlace(t){
+  const m=t.match(/([NS])\s*(\d{1,2}\.\d+)[\s,]*([EW])\s*(\d{1,3}\.\d+)/);
+  if(!m||m[2]>90||m[4]>180)return null;
+  return (m[1]==='S'?'-':'')+m[2]+','+(m[3]==='W'?'-':'')+m[4];
+}
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 // Splits a list of lengths into short and long, or returns null if they are all alike
 function split(a,ratio){
@@ -256,6 +297,7 @@ function render(){
   stop();
   cur=translate($('msg').value);
   if(hearing)return;
+  $('map').hidden=true;
   tape(cur.words);
   $('plain').textContent=cur.words.length?(cur.back?say(cur.words):morse()):'Your message will show up here.';
   $('copy').textContent=cur.back?'Copy text':'Copy Morse';
@@ -329,13 +371,16 @@ function showHeard(){
   if(key===shown)return x;
   shown=key;tape(all);$('tape').scrollTop=1e6;
   $('plain').textContent=all.length?say(all):'Nothing heard yet.';
+  const at=findPlace(say(all));
+  $('map').hidden=!at;if(at)$('map').href='https://maps.apple.com/?q='+at+'&ll='+at;
   return x;
 }
 function deaf(){
   job++;
   if(ear){ear.flush();heard=[...heard,...ear.read().words];ear=null;if(hearing)showHeard()}
-  if(mic){mic.node.onaudioprocess=null;mic.stream.getTracks().forEach(t=>t.stop());mic.ctx.close();mic.lock?.release().catch(()=>{});mic=null;$('note').textContent=''}
-  $('mic').textContent='Start listening';$('mic').disabled=false;
+  if(mic){if(mic.node)mic.node.onaudioprocess=null;mic.stream.getTracks().forEach(t=>t.stop());mic.ctx?.close();mic.lock?.release().catch(()=>{});mic=null;$('note').textContent=''}
+  $('mic').textContent='Listen for beeps';$('cam').textContent='Watch a light';$('mic').disabled=$('cam').disabled=false;
+  $('view').hidden=true;$('vid').srcObject=null;
   $('meter').firstChild.style.transform='';lamp(false);
 }
 async function listen(){
@@ -374,6 +419,80 @@ async function listen(){
   $('mic').disabled=false;$('mic').textContent='Stop listening';
   try{const l=await navigator.wakeLock?.request('screen');if(ear===mine)mic.lock=l;else l?.release()}catch(e){}
 }
+async function watch(){
+  stop();deaf();
+  const me=job;
+  if(!navigator.mediaDevices?.getUserMedia){$('note').textContent='This browser has no camera access here.';return}
+  $('cam').disabled=true;$('note').textContent='Waiting for the camera…';
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}})}
+  catch(e){
+    if(me!==job)return;
+    $('cam').disabled=false;
+    $('note').textContent=e.name==='NotFoundError'?'No camera was found.':"The camera is blocked. Allow it for this site in your phone or browser settings. Inside the Claude phone app it isn't available, so use the Home Screen version there.";
+    return;
+  }
+  if(me!==job){stream.getTracks().forEach(t=>t.stop());return}
+  const v=$('vid'),track=stream.getVideoTracks()[0],cv=document.createElement('canvas'),S=40,g=cv.getContext('2d',{willReadFrequently:true});
+  cv.width=cv.height=S;
+  const mine=ear=new Eye();mic={stream,lock:null};
+  track.onended=()=>{if(ear===mine)deaf()};
+  $('view').hidden=false;v.srcObject=stream;
+  $('cam').disabled=false;$('cam').textContent='Stop watching';
+  const z=track.getCapabilities?.().zoom;
+  $('zoomer').hidden=!(z&&z.max>z.min);
+  if(z){const e=$('zoom');e.min=z.min;e.max=Math.min(z.max,10);e.step=.1;e.value=track.getSettings().zoom||1;e.oninput=()=>track.applyConstraints({advanced:[{zoom:+e.value}]}).catch(()=>{})}
+  try{await v.play()}catch(e){}
+  if(ear!==mine)return;
+  let k=0;
+  const lum=new Uint8Array(S*S),ring=$('view').querySelector('b');
+  const next=()=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(frame):requestAnimationFrame(n=>frame(n,{}));
+  const frame=(now,meta)=>{
+    if(ear!==mine)return;
+    if(v.videoWidth){
+      // Read only the part of the picture inside the circle, then its brightest spot
+      const c=ring.offsetWidth/Math.max(v.clientWidth/v.videoWidth,v.clientHeight/v.videoHeight);
+      g.drawImage(v,(v.videoWidth-c)/2,(v.videoHeight-c)/2,c,c,0,0,S,S);
+      const d=g.getImageData(0,0,S,S).data;
+      for(let i=0;i<lum.length;i++)lum[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;
+      lum.sort();let sum=0;for(let i=lum.length-40;i<lum.length;i++)sum+=lum[i];
+      mine.feed(sum/40,(meta.captureTime||now)/1000);
+      lamp(mine.on);ring.classList.toggle('lit',mine.on);
+      $('meter').firstChild.style.transform='scaleX('+mine.level/255+')';
+      if(++k%4===0){
+        const x=showHeard(),n='Watching. Keep the light inside the circle.'+(x.words.length?' About '+x.wpm+' words a minute.':'');
+        if($('note').textContent!==n)$('note').textContent=n;
+      }
+    }
+    next();
+  };
+  next();
+  try{const l=await navigator.wakeLock?.request('screen');if(ear===mine)mic.lock=l;else l?.release()}catch(e){}
+}
+function locate(){
+  if(!navigator.geolocation){$('note').textContent='This browser has no location access here.';return}
+  const b=$('loc');b.disabled=true;$('note').textContent='Finding you. This can take up to a minute with no service.';
+  let best=null,over=false,wait=0;
+  const end=msg=>{
+    if(over)return;over=true;
+    navigator.geolocation.clearWatch(id);clearTimeout(wait);clearTimeout(limit);b.disabled=false;
+    if(!best){$('note').textContent=msg;return}
+    const {latitude:a,longitude:o,accuracy:m}=best,e=$('msg');
+    const at=(a<0?'S':'N')+Math.abs(a).toFixed(4)+' '+(o<0?'W':'E')+Math.abs(o).toFixed(4);
+    // Swap an older position for the new one, and keep the rest of the message
+    const old=e.value.replace(/\s*[NS]\d{1,2}\.\d{4} [EW]\d{1,3}\.\d{4}/g,'').trim();
+    const full=(old&&old!==e.defaultValue.trim()?old+' ':'')+at;
+    if(full.length>600){$('note').textContent='The message is too long to add your location.';return}
+    e.value=full;e.dispatchEvent(new Event('input',{bubbles:true}));
+    $('note').textContent='Location added, good to about '+Math.max(10,Math.round(m))+' metres.'+(m>100?' That is rough, so try again with a clear view of the sky.':'');
+  };
+  const limit=setTimeout(()=>end("Couldn't get a position. Try again with a clear view of the sky."),60000);
+  const id=navigator.geolocation.watchPosition(p=>{
+    if(!best||p.coords.accuracy<best.accuracy)best=p.coords;
+    if(best.accuracy<=12)setTimeout(end);
+    else wait=wait||setTimeout(end,15000);
+  },e=>{if(e.code===1)setTimeout(()=>end("Location is blocked. Allow it in your phone settings. It isn't available inside Claude, so use the Home Screen version."))},{enableHighAccuracy:true,maximumAge:0,timeout:60000});
+}
 async function openFile(f){
   stop();deaf();
   const me=job;$('note').textContent='Reading the recording…';
@@ -401,11 +520,13 @@ async function copy(text){
 }
 $('tsend').addEventListener('click',()=>side(false));
 $('tear').addEventListener('click',()=>side(true));
-$('mic').addEventListener('click',()=>mic?deaf():listen());
+$('mic').addEventListener('click',()=>mic&&mic.ctx?deaf():listen());
+$('cam').addEventListener('click',()=>mic&&!mic.ctx?deaf():watch());
+$('loc').addEventListener('click',locate);
 $('pick').addEventListener('click',()=>$('rec').click());
 $('rec').addEventListener('change',()=>{const f=$('rec').files[0];if(f)openFile(f);$('rec').value=''});
 $('copyt').addEventListener('click',()=>copy($('plain').textContent==='Nothing heard yet.'?'':$('plain').textContent));
-$('wipe').addEventListener('click',()=>{heard=[];if(ear)ear=Object.assign(ear,{done:[],seg:[]});showHeard()});
+$('wipe').addEventListener('click',()=>{heard=[];if(ear)Object.assign(ear,{done:[],seg:[]});showHeard()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mic)deaf()});
 function labels(){$('wpmv').textContent=$('wpm').value+' words a minute';$('hzv').textContent=$('hz').value+' Hz'}
 
