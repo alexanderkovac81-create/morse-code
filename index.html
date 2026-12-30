@@ -2,153 +2,261 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Morse code translator</title>
-<meta name="theme-color" content="#0c3f4a">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Morse">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--sea:#0c3f4a;--deep:#082d36;--tape:#f8de6b;--ink:#10262b;--foam:#eaf6f4;--soft:#a9d0d0;--hot:#ff6a4d}
+:root{--card:#1c1c1e;--up:#2c2c2e;--line:#38383a;--soft:#a1a1a8;--blue:#0a84ff;--fill:#0b74e8;--red:#ff453a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--sea);color:var(--foam);color-scheme:dark;font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-section{padding:28px max(16px,calc((100vw - 1100px)/2))}
-h1,h2{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,6vw,48px)}h2{font-size:24px}
-p{margin:0}
-button{font:600 16px/1 Barlow,system-ui,sans-serif;min-height:44px;padding:0 20px;border-radius:6px;border:2px solid var(--soft);background:none;color:var(--foam);cursor:pointer}
-button:hover{border-color:var(--foam)}
-:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+[hidden]{display:none!important}
+body{margin:0;background:#000;color:#fff;color-scheme:dark;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:680px;margin:auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:34px;line-height:1.1;margin:6px 0 14px;letter-spacing:-.4px}
+h2{font-size:15px;font-weight:600;color:var(--soft);margin:24px 14px 7px}
+p{margin:0}.foot{color:var(--soft);font-size:14px;margin:8px 14px 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:var(--card);border-radius:14px;overflow:hidden}.card+.card{margin-top:14px}
+.row{display:flex;width:100%;align-items:center;gap:12px;min-height:50px;padding:7px 14px;text-align:left;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:56px;border-top:1px solid var(--line)}
+.row>span:nth-of-type(2){flex:1;overflow-wrap:anywhere}
+.t{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;flex:none}.t svg{width:18px;height:18px}
+.main{width:100%;min-height:52px;border-radius:14px;background:var(--fill);font-weight:600;font-size:18px;margin-top:14px}
+.main.on{background:var(--up)}
+.pill{min-height:44px;padding:0 16px;border-radius:22px;background:var(--up);color:#5eaeff;font-weight:600;font-size:16px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:2px}
+.seg button{flex:1;min-height:44px;border-radius:8px;font-weight:600;font-size:15px;padding:0 4px}
+.seg [aria-pressed=true]{background:#5a5a5f}
+.row .seg{background:var(--up);flex:1.6}
+input[type=checkbox]{appearance:none;width:51px;height:31px;margin:0;border-radius:16px;background:#5a5a5f;position:relative;flex:none;cursor:pointer}
+input[type=checkbox]::after{content:"";position:absolute;inset:2px auto auto 2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .15s}
+input[type=checkbox]:checked{background:#30d158}input[type=checkbox]:checked::after{transform:translateX(20px)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue);display:block}
+.sl{display:block;padding:12px 14px 2px;position:relative}.sl div{display:flex;justify-content:space-between;gap:12px}.sl output{color:var(--soft)}
+.sl+.sl{border-top:1px solid var(--line)}
+.note{color:#ffd60a;min-height:1.4em;margin:10px 4px;font-size:16px}
+.m{display:inline-flex;gap:4px;align-items:center;height:12px}
+.m i{height:10px;width:10px;border-radius:5px;background:currentColor}.m i.d{width:28px}
+.tape{display:flex;flex-wrap:wrap;gap:16px 34px;max-height:38vh;overflow-y:auto;padding:16px 14px}
+.w{display:flex;flex-wrap:wrap;gap:14px 16px}
+.l{display:grid;gap:7px;justify-items:center;font-weight:600;line-height:1;color:#fff}.l .m{color:var(--blue)}
+.l.now,.l.now .m{color:#ffd60a}
+.plain{padding:12px 14px;border-top:1px solid var(--line);overflow-wrap:anywhere;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+<symbol id="i-recv" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 11 3c-1.500 2-3 2.500-3 5a3 3 0 0 1-5.500 1.500M9.500 9a2.500 2.500 0 1 1 4 2"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11.500V17c3.500 2.500 8.500 2.500 12 0v-5.500M22 9v6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.700"/><circle cx="8" cy="17" r="2.700"/></symbol>
+<symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4zM17 9a4 4 0 0 1 0 6"/></symbol>
+<symbol id="i-torch" viewBox="0 0 24 24"><path d="M7 3h10v4l-3 4v10h-4V11L7 7zM7 7h10M12 14v2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c-5-5.500-7-8.500-7-11.500a7 7 0 0 1 14 0c0 3-2 6-7 11.500z"/><circle cx="12" cy="9.500" r="2.300"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M4 12h2M8 8v8M12 4v16M16 8v8M20 11v2"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+<symbol id="i-rep" viewBox="0 0 24 24"><path d="M5 11V9a3 3 0 0 1 3-3h11M16 3l3 3-3 3M19 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+<main>
 
 <style>
-.top{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px 32px;align-items:center}
-.top label{display:block;color:var(--soft);margin:14px 0 6px}
-textarea{width:100%;min-height:112px;resize:vertical;padding:14px;border:0;border-radius:6px;background:var(--foam);color:var(--ink);font:600 20px/1.4 Barlow,system-ui,sans-serif}
-.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.tabs{display:flex;margin-top:16px;max-width:340px}
-.tabs button{flex:1;border-radius:0}.tabs button:first-child{border-radius:6px 0 0 6px;border-right:0}.tabs button:last-child{border-radius:0 6px 6px 0}
-.tabs [aria-pressed=true]{background:var(--foam);border-color:var(--foam);color:var(--ink)}
-.how{margin-top:16px;font-size:18px;max-width:36em}
-#meter{height:10px;border-radius:5px;background:var(--deep);margin-top:16px;overflow:hidden}
-#meter i{display:block;height:100%;width:100%;background:var(--tape);transform:scaleX(0);transform-origin:left}
-#view{position:relative;margin-top:16px;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:4/3}
-#vid{width:100%;height:100%;object-fit:cover;display:block}
-#view b{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--tape);border-radius:50%;box-shadow:0 0 0 2px #0008}
-#view b.lit{border-color:var(--hot)}
-#zoomer{position:absolute;inset:auto 0 0;margin:0;padding:0 14px;display:flex;gap:12px;align-items:center;background:#000a;color:#fff}
-#play,#mic,#cam{background:var(--hot);border-color:var(--hot);color:#240a04;min-width:120px}[hidden]{display:none!important}
-#lamp{width:100%;display:block}
-#glass{fill:#38565c}#rays{opacity:0}
-.on #glass{fill:#fff3b8}.on #rays{opacity:1}
-#note{color:var(--tape);min-height:1.55em;margin-top:8px}
-@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}#lamp{width:120px;margin:auto;order:-1}}
+textarea{display:block;width:100%;min-height:104px;border:0;background:none;padding:14px;font-size:20px;line-height:1.35;resize:vertical;outline-offset:-3px}
+.top{display:flex;justify-content:space-between;align-items:start}#sos{background:var(--red);color:#1d0300;font-weight:700;min-height:44px;padding:0 20px;border-radius:22px}
+.del{color:var(--red);width:44px;height:36px;display:grid;place-items:center}
+.head{display:flex;justify-content:space-between;align-items:end}.head button{color:var(--blue);min-height:44px;padding:0 14px}
+#pad{display:block;width:min(64vw,230px);aspect-ratio:1;border-radius:50%;margin:22px auto 8px;background:var(--fill);font-weight:600;font-size:19px;box-shadow:0 0 0 10px #0b74e833;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pad.down{background:#fff;color:#000}
+#heardkey{font-size:26px;font-weight:600;padding:14px;min-height:64px;overflow-wrap:anywhere}
+body.lit{background:#fff}
 </style>
-<section class="top">
-  <div>
-    <h1>Morse code translator</h1>
-    <div class="tabs">
-      <button id="tsend" aria-pressed="true">Send</button><button id="tear" aria-pressed="false">Receive</button>
-    </div>
-    <div id="send">
-    <label for="msg">Type a message, or paste Morse to turn it back into words</label>
-    <textarea id="msg" maxlength="600" spellcheck="false">Hello out there</textarea>
-    <div class="go">
-      <button id="play">Play</button>
-      <button id="loc">Add my location</button>
-      <button id="copy">Copy Morse</button>
-      <button id="clear">Clear</button>
-    </div>
-    </div>
-    <div id="ear" hidden>
-      <p class="how">Listen for beeps, or point the camera at a flashing light. The words appear below as they come in.</p>
-      <div class="go">
-        <button id="mic">Listen for beeps</button>
-        <button id="cam">Watch a light</button>
-        <button id="pick">Open a recording</button>
-        <button id="copyt">Copy text</button>
-        <button id="wipe">Clear</button>
-      </div>
-      <input id="rec" type="file" accept="audio/*,.m4a,.mp3,.wav" aria-label="Morse recording" hidden>
-      <div id="view" hidden>
-        <video id="vid" playsinline muted></video><b></b>
-        <label id="zoomer" for="zoom" hidden>Zoom<input id="zoom" type="range"></label>
-      </div>
-      <div id="meter" aria-hidden="true"><i></i></div>
-    </div>
-    <p id="note" role="status"></p>
+<section id="p-send">
+  <div class="top"><h1>Send</h1><button id="sos" aria-label="Send SOS">SOS</button></div>
+  <div class="seg" id="how"><button data-v="type">Type</button><button data-v="key">Hand key</button></div>
+  <div style="height:14px"></div>
+  <div id="typed">
+    <div class="card"><textarea id="msg" maxlength="600" spellcheck="false" aria-label="Your message, or Morse to turn into words" placeholder="Type a message, or paste Morse"></textarea></div>
+    <button class="main" id="play">Send</button>
+    <div class="pills"><button class="pill" id="loc">Add my location</button><button class="pill" id="copy">Copy Morse</button><button class="pill" id="clear">Clear</button></div>
   </div>
-  <svg id="lamp" viewBox="0 0 170 210" role="img" aria-label="Signal lamp that flashes with the message">
-    <g id="rays" stroke="#fff3b8" stroke-width="5" stroke-linecap="round"><path d="M85 4v12M27 27l9 9M143 27l-9 9M3 85h12M155 85h12"/></g>
-    <path d="M36 92v50a49 49 0 0 0 98 0V92" fill="none" stroke="#c9973a" stroke-width="9"/>
-    <path d="M78 186h14v14H78z" fill="#a87a28"/><rect x="48" y="196" width="74" height="12" rx="4" fill="#c9973a"/>
-    <circle cx="85" cy="85" r="62" fill="#c9973a"/><path d="M85 147a62 62 0 0 0 53-94 62 62 0 0 1-97 75 62 62 0 0 0 44 19z" fill="#a87a28"/>
-    <circle cx="85" cy="85" r="51" fill="#5d4312"/><circle id="glass" cx="85" cy="85" r="46"/>
-    <g stroke="#5d4312" stroke-width="3" opacity=".6"><path d="M45 62h80M39 85h92M45 108h80"/></g>
-    <circle cx="29" cy="92" r="8" fill="#e6bb62"/><circle cx="141" cy="92" r="8" fill="#e6bb62"/>
-  </svg>
+  <div id="hand" hidden>
+    <div class="card"><div id="heardkey" role="status"></div><div class="tape" id="ktape" hidden></div></div>
+    <button id="pad">Press and hold</button>
+    <div class="pills" style="justify-content:center"><button class="pill" id="kuse">Use as message</button><button class="pill" id="kclear">Clear</button></div>
+  </div>
+  <p class="note" id="n-send" role="status"></p>
+  <div class="card">
+    <label class="row" for="snd"><span class="t" style="background:#d6336c"><svg class="i"><use href="#i-snd"/></svg></span><span>Sound</span><input id="snd" type="checkbox"></label>
+    <div class="row"><span class="t" style="background:#b36b00"><svg class="i"><use href="#i-torch"/></svg></span><span>Light</span><div class="seg" id="light"><button data-v="off">Off</button><button data-v="torch">Flash</button><button data-v="screen">Screen</button></div></div>
+  </div>
+  <div class="card" id="tapecard"><div class="tape" id="tape" tabindex="0" aria-label="Your message in Morse"></div><div class="plain" id="plain"></div></div>
+  <div class="head"><h2>Quick messages</h2><button id="edit">Edit</button></div>
+  <div class="card" id="quick"></div>
 </section>
 
 <style>
-.strip{background:var(--tape);color:var(--ink)}
-#tape{display:flex;flex-wrap:wrap;gap:18px 40px;max-height:46vh;overflow-y:auto;min-height:56px}
-.w{display:flex;flex-wrap:wrap;gap:14px 18px}
-.l{display:grid;gap:6px;justify-items:center;font-weight:600;font-size:18px;line-height:1}
-.m{display:flex;gap:5px;align-items:center;height:14px}
-.m i{height:12px;width:12px;border-radius:6px;background:currentColor}.m i.d{width:34px}
-.l.now{color:#b3260c}
-#plain{font-size:18px;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:20px;padding-top:14px;border-top:2px dashed #b79a2b}
-#map{display:inline-block;margin-top:14px;padding:10px 0;color:var(--ink);font-weight:600}
-.hear{display:flex;flex-direction:column}
-.hear #plain{order:-1;margin:0 0 20px;padding:0 0 14px;border-top:0;border-bottom:2px dashed #b79a2b;font-weight:600;font-size:26px;line-height:1.3}
+#view{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;background:var(--card);aspect-ratio:4/3}
+#vid{width:100%;height:100%;object-fit:cover;display:block}
+#view b{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--blue);border-radius:50%;box-shadow:0 0 0 2px #0008}
+#view b.lit{border-color:#ffd60a}
+#zoomer{position:absolute;inset:auto 0 0;padding:0 14px;display:flex;gap:12px;align-items:center;background:#000a}
+#meter{height:6px;border-radius:3px;background:var(--up);margin-top:14px;overflow:hidden}
+#meter i{display:block;height:100%;background:var(--blue);transform:scaleX(0);transform-origin:left}
+#got{font-size:26px;font-weight:600;line-height:1.3;padding:14px;overflow-wrap:anywhere}
+#gtape{border-top:1px solid var(--line)}
+#map{display:block;padding:14px;border-top:1px solid var(--line);color:#5eaeff;font-weight:600}
 </style>
-<section class="strip" id="strip">
-  <div id="tape" tabindex="0" aria-label="Message in Morse"></div>
-  <p id="plain"></p>
-  <a id="map" hidden>Open this location in Maps</a>
+<section id="p-recv" hidden>
+  <h1>Receive</h1>
+  <div class="card">
+    <button class="row" id="mic"><span class="t" style="background:#d93025"><svg class="i"><use href="#i-mic"/></svg></span><span>Listen for beeps</span></button>
+    <button class="row" id="cam"><span class="t" style="background:#5a5a5f"><svg class="i"><use href="#i-cam"/></svg></span><span>Watch a light</span></button>
+    <button class="row" id="pick"><span class="t" style="background:#7d4cdb"><svg class="i"><use href="#i-file"/></svg></span><span>Open a recording</span></button>
+  </div>
+  <input id="rec" type="file" accept="audio/*,.m4a,.mp3,.wav" aria-label="Morse recording" hidden>
+  <div id="view" hidden><video id="vid" playsinline muted></video><b></b><label id="zoomer" for="zoom" hidden>Zoom<input id="zoom" type="range"></label></div>
+  <div id="meter" aria-hidden="true"><i></i></div>
+  <p class="note" id="n-recv" role="status"></p>
+  <div class="card"><div id="got"></div><div class="tape" id="gtape" hidden></div><a id="map" hidden>Open this location in Maps</a></div>
+  <div class="pills"><button class="pill" id="copyt">Copy text</button><button class="pill" id="wipe">Clear</button></div>
 </section>
 
 <style>
-.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 40px;background:var(--deep)}
-.set label{display:flex;justify-content:space-between;gap:12px}
-input[type=range]{width:100%;height:44px;accent-color:var(--tape);margin:0}
-.tick{display:flex;flex-wrap:wrap;gap:0 24px}
-.set .tick label{align-items:center;justify-content:start;min-height:44px}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--tape);margin:0}
+#less{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#lesson{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--card);font-weight:600;font-size:16px}
+#fresh{display:flex;flex-wrap:wrap;gap:8px}
+#fresh button{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--card);font-weight:600}
+#fresh .m,#code{color:var(--blue)}
+#stage{text-align:center;margin-top:14px}
+#prompt{font-size:72px;font-weight:700;line-height:1.05;min-height:78px}
+#code{min-height:26px;display:flex;justify-content:center;align-items:center}
+#key{display:block;width:min(100%,380px);margin:4px auto 0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#key svg{display:block;width:100%;pointer-events:none}
+.sending #key{touch-action:none}
+.arm{transform-origin:236px 92px;transition:transform .04s}.down .arm{transform:rotate(-4.5deg)}
+.spark{opacity:0}.down .spark{opacity:1}
+#mine{min-height:20px;display:flex;justify-content:center;gap:6px;margin-top:4px;color:#ffd60a}#mine i{height:12px;border-radius:6px;background:currentColor}
+#say{min-height:3em;font-weight:600;max-width:32em;margin:6px auto 0}#say.bad{color:#ff8078}
+#next{margin:0 0 12px}
+#picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,84px));justify-content:center;gap:8px}
+#picks button{min-height:56px;font-size:24px;font-weight:600;border-radius:12px;background:var(--up)}
+#picks .ok{background:var(--fill)}#picks .no{background:#c42b22}
+#form{display:flex;gap:8px;max-width:440px;margin:0 auto}
+#word{flex:1;min-height:52px;padding:0 14px;border:0;border-radius:12px;background:var(--card);font-size:22px;text-transform:uppercase}
+#form button{width:auto;padding:0 20px;margin:0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:14px}
+#grid button{text-align:left;padding:9px 10px;border-radius:12px;background:var(--up)}#grid .off{background:var(--card)}
+#grid b{font-size:21px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#grid .m{gap:2px;color:var(--soft)}#grid .m i{width:5px;height:5px}#grid .m i.d{width:12px}
+.bar{height:5px;border-radius:3px;background:#5a5a5f;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}.bar+.bar i{background:#ff9f0a}
 </style>
-<section class="set" id="set">
-  <div><label for="wpm"><span>Speed</span><output id="wpmv"></output></label><input id="wpm" type="range" min="5" max="25" value="12"></div>
-  <div><label for="hz"><span>Pitch</span><output id="hzv"></output></label><input id="hz" type="range" min="300" max="1000" step="20" value="600"></div>
-  <div class="tick"><label><input id="snd" type="checkbox" checked>Sound</label><label><input id="lit" type="checkbox" checked>Flashing lamp</label><label><input id="rep" type="checkbox">Repeat</label></div>
+<section id="p-train" hidden>
+  <h1>Train</h1>
+  <div class="seg" id="ttabs"><button data-t="hear">Hear</button><button data-t="send">Send</button><button data-t="words">Words</button><button data-t="prog">Progress</button></div>
+  <div id="less"><select id="lesson" aria-label="Lesson"></select><div id="fresh"></div></div>
+  <div id="stage">
+    <div id="prompt"></div><div id="code"></div>
+    <button id="key" aria-label="Telegraph key"><svg viewBox="0 0 320 150" aria-hidden="true">
+      <path d="M14 122h292l-10 20H24z" fill="#2c2c2e"/><rect x="14" y="110" width="292" height="16" rx="4" fill="#48484a"/>
+      <rect x="64" y="98" width="34" height="13" rx="3" fill="#b98427"/><rect x="74" y="90" width="14" height="9" rx="2" fill="#f0cf80"/>
+      <circle class="spark" cx="81" cy="88" r="9" fill="#fff"/>
+      <path d="M214 111l10-34h24l10 34z" fill="#b98427"/><path d="M236 77h12l10 34h-14z" fill="#93651a"/>
+      <g class="arm">
+        <rect x="60" y="68" width="232" height="13" rx="6" fill="#d9a441"/><rect x="60" y="76" width="232" height="5" rx="2.5" fill="#a87a28"/>
+        <rect x="75" y="79" width="12" height="7" rx="2" fill="#93651a"/><rect x="274" y="56" width="10" height="44" rx="4" fill="#b98427"/>
+        <rect x="50" y="46" width="14" height="28" fill="#93651a"/>
+        <ellipse cx="57" cy="44" rx="40" ry="13" fill="#0757ab"/><ellipse cx="57" cy="38" rx="40" ry="12" fill="#0a84ff"/><ellipse cx="46" cy="35" rx="18" ry="4" fill="#6db5ff"/>
+      </g>
+      <circle cx="236" cy="82" r="8" fill="#f0cf80"/><circle cx="236" cy="82" r="3" fill="#93651a"/>
+    </svg></button>
+    <div id="mine" aria-hidden="true"></div><p id="say" role="status"></p>
+    <button id="next" class="main" hidden></button>
+    <div id="picks"></div>
+    <form id="form" hidden><input id="word" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="The word you heard"><button class="main">Check</button></form>
+  </div>
+  <div id="tprog" hidden>
+    <p id="sum" style="font-weight:600;font-size:20px;margin-top:18px"></p>
+    <p style="color:var(--soft);margin-top:4px">Blue is hearing, orange is sending. Tap a letter to hear it.</p>
+    <div id="grid"></div>
+  </div>
 </section>
 
-<style>
-#chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:18px}
-#chart button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;border:0;background:#155361;font-size:19px}
-#chart button:hover{background:#1d6677}
-#chart .m{gap:3px;color:var(--tape)}#chart .m i{width:6px;height:6px}#chart .m i.d{width:15px}
-</style>
-<section>
-  <h2>Tap a letter to hear it</h2>
-  <div id="chart"></div>
+<section id="p-set" hidden>
+  <h1>Settings</h1>
+  <h2>Sending</h2>
+  <div class="card">
+    <div class="sl"><div><label for="wpm">Speed</label><output id="wpmv"></output></div><input id="wpm" type="range" min="5" max="25"></div>
+    <div class="sl"><div><label for="hz">Pitch</label><output id="hzv"></output></div><input id="hz" type="range" min="300" max="1000" step="20"></div>
+    <label class="row" for="rep" style="border-top:1px solid var(--line)"><span class="t" style="background:#5a5a5f"><svg class="i"><use href="#i-rep"/></svg></span><span>Repeat until stopped</span><input id="rep" type="checkbox"></label>
+  </div>
+  <p class="foot">Light never flashes faster than 7 words a minute. Slower flashes are easier for a camera to read and safer for people sensitive to flashing.</p>
+  <h2>Flashlight</h2>
+  <div class="card"><button class="row" id="ttest"><span class="t" style="background:#b36b00"><svg class="i"><use href="#i-torch"/></svg></span><span>Test the flashlight</span></button></div>
+  <p class="note" id="n-set" role="status"></p>
+  <h2>Training</h2>
+  <div class="card">
+    <div class="sl"><div><label for="twpm">Letter speed</label><output id="twpmv"></output></div><input id="twpm" type="range" min="8" max="25"></div>
+    <div class="sl"><div><label for="gap">Pause between letters</label><output id="gapv"></output></div><input id="gap" type="range" min="1" max="6" step=".5"></div>
+    <button class="row" id="treset" style="border-top:1px solid var(--line);color:#ff8078"><span></span><span>Erase training progress</span></button>
+  </div>
+  <p class="foot">Everything stays on this device. Nothing you type, hear or film is sent anywhere.</p>
 </section>
+</main>
+
+<style>
+nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(440px,calc(100% - 24px));display:flex;background:#232326;border:1px solid #3d3d40;border-radius:30px;padding:5px;box-shadow:0 8px 30px #000}
+nav button{flex:1;min-height:54px;border-radius:25px;color:var(--soft);font-size:13px;font-weight:600;display:grid;justify-items:center;align-content:center;gap:3px}
+nav svg.i{width:23px;height:23px}
+nav [aria-current=page]{color:#5eaeff;background:#0a84ff2b}
+#flash{position:fixed;inset:0;z-index:10;background:#000;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;padding:24px 24px max(36px,env(safe-area-inset-bottom));text-align:center}
+#flash.lit{background:#fff}
+#flash p{font-size:22px;font-weight:600;background:#000;border-radius:14px;padding:12px 18px;max-width:22em}
+#flash button{background:var(--up);max-width:420px}
+#count{font-size:110px!important;line-height:1}
+</style>
+<nav id="nav" aria-label="Main">
+  <button data-p="send"><svg class="i"><use href="#i-send"/></svg>Send</button>
+  <button data-p="recv"><svg class="i"><use href="#i-recv"/></svg>Receive</button>
+  <button data-p="train"><svg class="i"><use href="#i-cap"/></svg>Train</button>
+  <button data-p="set"><svg class="i"><use href="#i-gear"/></svg>Settings</button>
+</nav>
+<div id="flash" role="dialog" aria-label="Sending by light" hidden><div><p id="count" hidden></p><p id="ftext"></p></div><button class="main" id="fstop">Stop</button></div>
 
 <script>
 {
-const $=i=>document.getElementById(i);
+const $=i=>document.getElementById(i),all=(q,r=document)=>[...r.querySelectorAll(q)];
 const CODE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.','.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.','!':'-.-.--','/':'-..-.','(':'-.--.',')':'-.--.-','&':'.-...',':':'---...',';':'-.-.-.','=':'-...-','+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.','$':'...-..-','@':'.--.-.'};
 const BACK=Object.fromEntries(Object.entries(CODE).map(([k,v])=>[v,k]));
 // Signals sent as one run, with no gap between the letters
 Object.assign(BACK,{'...---...':'SOS','...-.-':'SK','-.-.-':'KA','........':'[mistake]'});
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const marks=c=>'<span class="m" aria-hidden="true">'+[...c].map(x=>x==='-'?'<i class="d"></i>':'<i></i>').join('')+'</span>';
+const tape=words=>words.map(w=>'<span class="w">'+w.map(([c,m])=>'<span class="l">'+marks(m)+esc(c)+'</span>').join('')+'</span>').join('');
+const say=words=>words.map(w=>w.map(l=>l[0]).join('')).join(' ');
+const pressed=(box,k,v)=>all('button',$(box)).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===v));
+const note=(p,m)=>{if($('n-'+p).textContent!==m)$('n-'+p).textContent=m};
+
+// ---- Saved on this device ----
+const load=(k,d)=>{try{const o=JSON.parse(localStorage.getItem(k));return o&&typeof o==='object'?{...d,...o}:d}catch(e){return d}};
+const store=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
+const S=load('morse-app-1',{page:'send',msg:'Hello out there',wpm:12,hz:600,snd:true,light:'off',rep:false,lat:0,quick:["Running late","I'm OK","On my way","Where are you?","Call me"]});
+const save=()=>store('morse-app-1',S);
+let T=load('morse-trainer-1',{les:0,wpm:15,gap:3,st:{},days:[],n:0,unit:130});
+const saveT=()=>store('morse-trainer-1',T);
 
 // Returns words, each a list of [character, code]
 function translate(raw){
@@ -288,43 +396,37 @@ function decodeTimes(seg,prior){
   return {words:words.filter(x=>x.length),unit};
 }
 
-let cur={words:[]},ctx,osc,gain,raf=0,playing=false;
 
-let hearing=false,heard=[],ear=null,mic=null,job=0;
-function tape(words){$('tape').innerHTML=words.map(w=>'<span class="w">'+w.map(([c,m])=>'<span class="l">'+marks(m)+esc(c)+'</span>').join('')+'</span>').join('')}
-const say=words=>words.map(w=>w.map(l=>l[0]).join('')).join(' ');
-function render(){
-  stop();
-  cur=translate($('msg').value);
-  if(hearing)return;
-  $('map').hidden=true;
-  tape(cur.words);
-  $('plain').textContent=cur.words.length?(cur.back?say(cur.words):morse()):'Your message will show up here.';
-  $('copy').textContent=cur.back?'Copy text':'Copy Morse';
-  $('note').textContent=cur.bad.length?(cur.back?'Not a known letter: ':'No Morse for, so skipped: ')+cur.bad.join('  '):'';
-}
-const morse=()=>cur.words.map(w=>w.map(l=>l[1]).join(' ')).join(' / ');
-
-function lamp(on){$('lamp').classList.toggle('on',on&&$('lit').checked)}
-function stop(){
-  cancelAnimationFrame(raf);
-  if(osc){try{osc.stop()}catch(e){}osc.disconnect();gain.disconnect();osc=null}
-  playing=false;lamp(false);$('play').textContent='Play';
-  document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));
-}
-// Standard timing: dash 3 units, gap 1 inside a letter, 3 between letters, 7 between words
-function play(words,main){
-  stop();deaf();
-  if(!words.length)return;
+// ---- Sound out ----
+// iPhones need telling whether the page is playing or recording
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+let ctx,osc,gain,raf=0,run=0,after=null,lock=null;
+function sound(){
   session('playback');
-  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
-  ctx.resume();
-  const u=1.2/$('wpm').value,ev=[];
-  let t=ctx.currentTime+.12,n=0;
-  osc=ctx.createOscillator();gain=ctx.createGain();
-  osc.frequency.value=$('hz').value;gain.gain.value=0;
-  osc.connect(gain).connect(ctx.destination);osc.start();
-  const vol=$('snd').checked?.35:0;
+  if(!ctx){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    osc=ctx.createOscillator();gain=ctx.createGain();gain.gain.value=0;osc.connect(gain).connect(ctx.destination);osc.start();
+  }
+  if(ctx.state!=='running')ctx.resume();
+  osc.frequency.value=S.hz;
+}
+async function awake(on){
+  try{
+    if(!on){lock?.release();lock=null;return}
+    const l=await navigator.wakeLock?.request('screen');if(after)lock=l;else l?.release();
+  }catch(e){}
+}
+function hush(){
+  run++;cancelAnimationFrame(raf);
+  if(ctx){gain.gain.cancelScheduledValues(0);gain.gain.setValueAtTime(0,ctx.currentTime)}
+  const f=after;after=null;if(f)f();
+}
+// Plays words of [letter, code]. step(on, letterIndex) runs with each beep; stopped() always runs at the end
+// Standard timing: dash 3 units, gap 1 inside a letter, 3 between letters, 7 between words
+function emit(words,o){
+  hush();deaf();sound();
+  const me=run,u=o.unit,g=o.gap||1,vol=o.vol,ev=[];
+  let t=ctx.currentTime+(o.lead||.12),n=0;
   for(const w of words){
     for(const [,code] of w){
       for(const c of code){
@@ -333,215 +435,534 @@ function play(words,main){
         gain.gain.setValueAtTime(vol,t+d-.006);gain.gain.linearRampToValueAtTime(0,t+d);
         ev.push([t,t+d,n]);t+=d+u;
       }
-      n++;t+=2*u;
+      n++;t+=(3*g-1)*u;
     }
-    t+=4*u;
+    t+=4*g*u;
   }
-  playing=true;
-  if(main)$('play').textContent='Stop';
-  const els=main?[...document.querySelectorAll('#tape .l')]:[],box=$('tape');
-  let k=0,last=-1;
+  after=o.stopped||null;
+  let k=0,was=null;
   const tick=()=>{
+    if(me!==run)return;
     const now=ctx.currentTime;
     while(k<ev.length&&now>=ev[k][1])k++;
-    if(k===ev.length){
-      lamp(false);
-      if(main&&$('rep').checked){if(now>=t)return play(words,true)}
-      else return stop();
-    }else{
-      const e=ev[k];lamp(now>=e[0]);
-      if(now>=e[0]&&e[2]!==last){
-        els[last]?.classList.remove('now');last=e[2];
-        const el=els[last];
-        if(el){el.classList.add('now');
-          const a=el.getBoundingClientRect(),b=box.getBoundingClientRect();
-          if(a.bottom>b.bottom||a.top<b.top)box.scrollTop+=a.top-b.top-8}
-      }
-    }
-    raf=requestAnimationFrame(tick);
+    const on=k<ev.length&&now>=ev[k][0],i=k<ev.length?ev[k][2]:-1,key=on+'|'+i;
+    if(key!==was){was=key;o.step?.(on,i)}
+    if(k<ev.length||(o.repeat&&now<t+(o.rest||0)))raf=requestAnimationFrame(tick);
+    else if(o.repeat){after=null;emit(words,o)}
+    else{hush();o.done?.()}
   };
   tick();
 }
 
-// iPhones need telling whether the page is playing or recording
-function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
-let shown='';
+// ---- Light out: the phone's flashlight, through the camera ----
+let tk=null,tkWait=null,tkIdle=0;
+function getTorch(){
+  clearTimeout(tkIdle);
+  if(tk&&tk.track.readyState==='live')return Promise.resolve(tk);
+  if(tkWait)return tkWait;
+  tkWait=(async()=>{
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}),track=stream.getVideoTracks()[0];
+      let c=track.getCapabilities?.().torch;
+      if(c===undefined){await new Promise(r=>setTimeout(r,400));c=track.getCapabilities?.().torch}
+      if(!(c===true||Array.isArray(c)&&c.includes(true))){track.stop();return null}
+      return tk={track,want:false,is:false,busy:false};
+    }catch(e){return null}finally{tkWait=null}
+  })();
+  return tkWait;
+}
+function torch(on){if(tk){tk.want=on;pump(tk)}}
+// Changes go one at a time, and the newest always wins
+async function pump(t){
+  if(t.busy)return;t.busy=true;
+  while(t.is!==t.want&&t.track.readyState==='live'){
+    const w=t.want,a=performance.now();
+    try{await t.track.applyConstraints({advanced:[{torch:w}]});const d=(performance.now()-a)/1000;S.lat=S.lat?S.lat*.8+d*.2:d}catch(e){t.track.stop();break}
+    t.is=w;
+  }
+  t.busy=false;
+}
+function freeTorch(now){
+  torch(false);clearTimeout(tkIdle);
+  const end=()=>{if(tk){tk.track.stop();tk=null}};
+  if(now)end();else tkIdle=setTimeout(end,8000);
+}
+// Never faster than about 3 flashes a second, and slower if this phone's light is slow to switch
+const lightUnit=u=>Math.max(u,.172,Math.min(.4,S.lat*2.5));
+const NOFLASH="The flashlight isn't available here, so the screen is flashing instead.";
+
+// ---- Send ----
+let cur={words:[]},sending=false,job=0;
+const morse=()=>cur.words.map(w=>w.map(l=>l[1]).join(' ')).join(' / ');
+function render(){
+  if(sending)hush();
+  job++;
+  cur=translate($('msg').value);
+  $('tape').innerHTML=tape(cur.words);$('tapecard').hidden=!cur.words.length;
+  $('plain').textContent=cur.back?say(cur.words):morse();
+  $('copy').textContent=cur.back?'Copy text':'Copy Morse';$('play').textContent='Send';
+  note('send',cur.bad.length?(cur.back?'Not a known letter: ':'No Morse for, so skipped: ')+cur.bad.join('  '):'');
+}
+function setMsg(v){$('msg').value=v;S.msg=v;save();render()}
+function overlay(on,text){$('flash').hidden=!on;$('flash').classList.remove('lit');$('count').hidden=true;$('ftext').textContent=text||''}
+async function sendMsg(){
+  if(!cur.words.length){note('send','Type a message first.');return}
+  hush();const me=++job,words=cur.words,text=say(words);
+  sound();
+  if(!S.snd&&S.light==='off'){note('send','Sound and light are both off. Turn one on below.');return}
+  let mode=S.light,why='';
+  if(mode==='torch'){
+    $('play').textContent='Getting the flashlight…';
+    const t=await getTorch();if(me!==job){if(!sending)freeTorch();return}
+    if(!t){mode='screen';why=NOFLASH}
+  }
+  note('send',why);sending=true;$('play').textContent='Stop';$('play').classList.add('on');
+  if(mode==='screen')overlay(true,text);
+  const els=all('.l',$('tape')),box=$('tape');let last=null;
+  emit(words,{
+    unit:mode==='off'?1.2/S.wpm:lightUnit(1.2/S.wpm),lead:mode==='off'?.12:.9,vol:S.snd?.35:0,repeat:S.rep,rest:.5,
+    step(on,i){
+      if(mode==='torch')torch(on);
+      if(mode==='screen')$('flash').classList.toggle('lit',on);
+      if(on&&els[i]!==last){
+        last?.classList.remove('now');last=els[i];last.classList.add('now');
+        const a=last.getBoundingClientRect(),b=box.getBoundingClientRect();
+        if(a.bottom>b.bottom||a.top<b.top)box.scrollTop+=a.top-b.top-10;
+      }
+    },
+    stopped(){
+      sending=false;last?.classList.remove('now');awake(false);
+      if(mode==='torch'){freeTorch();save()}
+      if(mode==='screen')overlay(false);
+      $('play').textContent='Send';$('play').classList.remove('on');
+    }
+  });
+  awake(true);
+}
+function drawQuick(edit){
+  $('edit').textContent=edit?'Done':'Edit';$('edit').dataset.on=edit?'1':'';
+  $('quick').innerHTML=S.quick.map((q,i)=>edit
+    ?`<div class="row"><span class="t" style="background:#1f8a3b"><svg class="i"><use href="#i-msg"/></svg></span><span>${esc(q)}</span><button class="del" data-del="${i}" aria-label="Delete ${esc(q)}"><svg class="i"><use href="#i-x"/></svg></button></div>`
+    :`<button class="row" data-q="${i}"><span class="t" style="background:#1f8a3b"><svg class="i"><use href="#i-msg"/></svg></span><span>${esc(q)}</span></button>`).join('')
+    +`<button class="row" id="addq" style="color:#5eaeff"><span class="t" style="background:var(--fill);color:#fff"><svg class="i"><use href="#i-plus"/></svg></span><span>Save the message above</span></button>`;
+}
+$('quick').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del){S.quick.splice(+b.dataset.del,1);save();drawQuick(true)}
+  else if(b.id==='addq'){
+    const v=$('msg').value.trim();
+    if(!v||S.quick.includes(v)){note('send',v?'That one is already saved.':'Type a message first.');return}
+    S.quick.push(v);save();drawQuick(!!$('edit').dataset.on);
+  }else{side('type');setMsg(S.quick[+b.dataset.q]);sendMsg();scrollTo(0,0)}
+});
+$('edit').addEventListener('click',()=>drawQuick(!$('edit').dataset.on));
+$('msg').addEventListener('input',()=>{S.msg=$('msg').value;save();render()});
+$('play').addEventListener('click',()=>{if(sending)hush();else sendMsg()});
+$('clear').addEventListener('click',()=>{setMsg('');$('msg').focus()});
+async function copy(text,p,from){
+  if(!text)return;
+  try{await navigator.clipboard.writeText(text);note(p,'Copied.')}
+  catch(e){getSelection().selectAllChildren($(from));note(p,'Copy was blocked. The text is selected, so copy it by hand.')}
+}
+$('copy').addEventListener('click',()=>copy($('plain').textContent,'send','plain'));
+$('fstop').addEventListener('click',()=>{if(sosOn)endSos();else hush()});
+
+// ---- SOS ----
+let sosOn=false,sosT=0;
+function endSos(){sosOn=false;clearTimeout(sosT);hush();freeTorch();overlay(false);awake(false)}
+function startSos(){
+  hush();deaf();job++;sound();sosOn=true;
+  overlay(true,'Sending SOS until you stop it. Only for a real emergency. If you can call or use satellite SOS, do that first.');
+  $('fstop').textContent='Cancel';$('count').hidden=false;
+  getTorch().then(()=>{if(!sosOn)freeTorch(true)});
+  let n=3;
+  const down=()=>{
+    if(!sosOn)return;
+    $('count').textContent=n;
+    if(n--){sosT=setTimeout(down,1000);return}
+    $('count').hidden=true;$('fstop').textContent='Stop';
+    $('ftext').textContent=tk?'Sending SOS. Point the back of the phone where people may be.':'Sending SOS. Point the screen where people may be.';
+    // Sent as one run, then a pause to listen
+    emit([[['SOS','...---...']]],{unit:Math.max(.2,lightUnit(.2)),vol:.6,repeat:true,rest:3,step(on){torch(on);$('flash').classList.toggle('lit',on)},stopped(){torch(false);$('flash').classList.remove('lit');$('fstop').textContent='Stop'}});
+    awake(true);
+  };
+  down();
+}
+$('sos').addEventListener('click',startSos);
+
+// ---- Hand key ----
+let ks=[],kDone=[],kLast=0,kT0=0,kHeld=false,kUnit=.15,kTimer=0;
+function drawKey(){
+  const r=ks.length?decodeTimes(ks,kUnit):{words:[],unit:kUnit},w=[...kDone,...r.words];
+  $('heardkey').textContent=w.length?say(w):'What you send shows up here.';
+  $('heardkey').style.color=w.length?'':'var(--soft)';
+  $('ktape').innerHTML=tape(w);$('ktape').hidden=!w.length;$('ktape').scrollTop=1e6;
+  return r;
+}
+function toneOn(){sound();gain.gain.cancelScheduledValues(0);gain.gain.setTargetAtTime(.35,ctx.currentTime,.003)}
+function toneOff(){if(ctx){gain.gain.cancelScheduledValues(0);gain.gain.setTargetAtTime(0,ctx.currentTime,.003)}}
+function kDown(){
+  if(kHeld)return;
+  kHeld=true;clearTimeout(kTimer);kT0=performance.now();$('pad').classList.add('down');
+  if(ks.length)ks.push(-(kT0-kLast)/1000);
+  if(S.snd)toneOn();
+  if(S.light==='torch')torch(true);
+  if(S.light==='screen')document.body.classList.add('lit');
+}
+function kUp(){
+  if(!kHeld)return;
+  kHeld=false;$('pad').classList.remove('down');toneOff();torch(false);document.body.classList.remove('lit');
+  const n=performance.now();ks.push(Math.max(.015,(n-kT0)/1000));kLast=n;drawKey();
+  // A long rest ends the word
+  kTimer=setTimeout(()=>{const r=drawKey();kUnit=r.unit;kDone.push(...r.words);ks=[]},2500);
+}
+function clearKey(){clearTimeout(kTimer);ks=[];kDone=[];drawKey()}
+async function handLight(){
+  if(S.page!=='send'||how!=='key'||S.light!=='torch')return;
+  const t=await getTorch();
+  if(S.page!=='send'||how!=='key'||S.light!=='torch'){if(!sending&&!sosOn)freeTorch(true);return}
+  if(!t)note('send',"The flashlight isn't available here. Choose Screen to flash the screen instead.");
+}
+let how='type';
+function side(v){
+  hush();kUp();how=v;pressed('how','v',v);$('typed').hidden=v!=='type';$('hand').hidden=v!=='key';$('tapecard').hidden=v!=='type'||!cur.words.length;
+  note('send','');if(v==='key')handLight();else if(tk&&!sosOn)freeTorch();
+}
+$('how').addEventListener('click',e=>{const b=e.target.closest('button');if(b)side(b.dataset.v)});
+$('kclear').addEventListener('click',clearKey);
+$('kuse').addEventListener('click',()=>{const w=$('ktape').hidden?'':$('heardkey').textContent;if(w){side('type');setMsg(w)}});
+function bindKey(k,on,down,up){
+  k.addEventListener('pointerdown',e=>{if(on()&&e.button===0){e.preventDefault();try{k.setPointerCapture(e.pointerId)}catch(x){}down()}});
+  for(const n of['pointerup','pointercancel','lostpointercapture'])k.addEventListener(n,up);
+  k.addEventListener('contextmenu',e=>e.preventDefault());
+  k.addEventListener('touchstart',e=>{if(on())e.preventDefault()},{passive:false});
+}
+bindKey($('pad'),()=>true,kDown,kUp);
+$('light').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hush();S.light=b.dataset.v;save();pressed('light','v',S.light);note('send','');if(S.light==='torch')handLight();else if(tk)freeTorch(true)});
+$('snd').addEventListener('change',()=>{S.snd=$('snd').checked;save();if(sending)hush()});
+
+// ---- Location ----
+function locate(){
+  if(!navigator.geolocation){note('send','This browser has no location access here.');return}
+  const b=$('loc');b.disabled=true;note('send','Finding you. This can take up to a minute with no service.');
+  let best=null,over=false,wait=0;
+  const end=msg=>{
+    if(over)return;over=true;
+    navigator.geolocation.clearWatch(id);clearTimeout(wait);clearTimeout(limit);b.disabled=false;
+    if(!best){note('send',msg);return}
+    const {latitude:a,longitude:o,accuracy:m}=best;
+    const at=(a<0?'S':'N')+Math.abs(a).toFixed(4)+' '+(o<0?'W':'E')+Math.abs(o).toFixed(4);
+    // Swap an older position for the new one, and keep the rest of the message
+    const old=$('msg').value.replace(/\s*[NS]\d{1,2}\.\d{4} [EW]\d{1,3}\.\d{4}/g,'').trim();
+    const full=(old&&old!=='Hello out there'?old+' ':'')+at;
+    if(full.length>600){note('send','The message is too long to add your location.');return}
+    setMsg(full);
+    note('send','Location added, good to about '+Math.max(10,Math.round(m))+' metres.'+(m>100?' That is rough, so try again with a clear view of the sky.':''));
+  };
+  const limit=setTimeout(()=>end("Couldn't get a position. Try again with a clear view of the sky."),60000);
+  const id=navigator.geolocation.watchPosition(p=>{
+    if(!best||p.coords.accuracy<best.accuracy)best=p.coords;
+    if(best.accuracy<=12)setTimeout(end);else wait=wait||setTimeout(end,15000);
+  },e=>{if(e.code===1)setTimeout(()=>end("Location is blocked. Allow it in your phone settings. It isn't available inside Claude, so use the Home Screen version."))},{enableHighAccuracy:true,maximumAge:0,timeout:60000});
+}
+$('loc').addEventListener('click',locate);
+
+// ---- Receive ----
+let heard=[],ear=null,mic=null,rj=0,shown='';
+const label=(b,t)=>{$(b).children[1].textContent=t};
+const BLOCK=w=>'The '+w+" is blocked. Allow it for this site in your phone or browser settings. Inside the Claude phone app it isn't available, so use the Home Screen version there.";
 function showHeard(){
-  const x=ear?ear.read():{words:[]},all=[...heard,...x.words],key=JSON.stringify(all);
+  const x=ear?ear.read():{words:[]},w=[...heard,...x.words],key=JSON.stringify(w);
   if(key===shown)return x;
-  shown=key;tape(all);$('tape').scrollTop=1e6;
-  $('plain').textContent=all.length?say(all):'Nothing heard yet.';
-  const at=findPlace(say(all));
+  shown=key;$('gtape').innerHTML=tape(w);$('gtape').hidden=!w.length;$('gtape').scrollTop=1e6;
+  $('got').textContent=w.length?say(w):'Nothing yet.';$('got').style.color=w.length?'':'var(--soft)';
+  const at=findPlace(say(w));
   $('map').hidden=!at;if(at)$('map').href='https://maps.apple.com/?q='+at+'&ll='+at;
   return x;
 }
 function deaf(){
-  job++;
-  if(ear){ear.flush();heard=[...heard,...ear.read().words];ear=null;if(hearing)showHeard()}
-  if(mic){if(mic.node)mic.node.onaudioprocess=null;mic.stream.getTracks().forEach(t=>t.stop());mic.ctx?.close();mic.lock?.release().catch(()=>{});mic=null;$('note').textContent=''}
-  $('mic').textContent='Listen for beeps';$('cam').textContent='Watch a light';$('mic').disabled=$('cam').disabled=false;
-  $('view').hidden=true;$('vid').srcObject=null;
-  $('meter').firstChild.style.transform='';lamp(false);
+  rj++;
+  if(ear){ear.flush();heard=[...heard,...ear.read().words];ear=null;showHeard()}
+  if(mic){if(mic.node)mic.node.onaudioprocess=null;mic.stream.getTracks().forEach(t=>t.stop());mic.ctx?.close();mic.lock?.release().catch(()=>{});mic=null;note('recv','')}
+  label('mic','Listen for beeps');label('cam','Watch a light');$('mic').disabled=$('cam').disabled=false;
+  $('view').hidden=true;$('vid').srcObject=null;$('meter').firstChild.style.transform='';
 }
+async function hold(mine){try{const l=await navigator.wakeLock?.request('screen');if(ear===mine&&mic)mic.lock=l;else l?.release()}catch(e){}}
 async function listen(){
-  stop();deaf();
-  const me=job;
-  if(!navigator.mediaDevices?.getUserMedia){$('note').textContent='This browser has no microphone access here.';return}
-  $('mic').disabled=true;$('note').textContent='Waiting for the microphone…';
+  hush();deaf();freeTorch(true);
+  const me=rj;
+  if(!navigator.mediaDevices?.getUserMedia){note('recv','This browser has no microphone access here.');return}
+  $('mic').disabled=true;note('recv','Waiting for the microphone…');
   let stream;
   try{
     session('play-and-record');
     // Voice clean-up is switched off because it treats steady beeps as noise
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  }catch(e){
-    if(me!==job)return;
-    $('mic').disabled=false;
-    $('note').textContent=e.name==='NotFoundError'?'No microphone was found.':"The microphone is blocked. Allow it for this site in your phone or browser settings. Inside the Claude phone app it isn't available, so use the Home Screen version there.";
-    return;
-  }
-  if(me!==job){stream.getTracks().forEach(t=>t.stop());return}
+  }catch(e){if(me===rj){$('mic').disabled=false;note('recv',e.name==='NotFoundError'?'No microphone was found.':BLOCK('microphone'))}return}
+  if(me!==rj){stream.getTracks().forEach(t=>t.stop());return}
   const c=new (window.AudioContext||window.webkitAudioContext)();c.resume();
-  const node=c.createScriptProcessor(1024,1,1);
-  ear=new Ear(c.sampleRate);mic={ctx:c,stream,node,lock:null};
-  const mine=ear;let k=0;
+  const node=c.createScriptProcessor(1024,1,1),mine=ear=new Ear(c.sampleRate);
+  mic={ctx:c,stream,node,lock:null};let k=0;
   node.onaudioprocess=e=>{
     if(ear!==mine)return;
     mine.feed(e.inputBuffer.getChannelData(0));
-    lamp(mine.on);
     if(++k%5)return;
     $('meter').firstChild.style.transform='scaleX('+Math.min(1,Math.max(0,1+Math.log10(mine.level+1e-6)/3.2))+')';
     const x=showHeard();
-    const n='Listening.'+(x.words.length?' About '+x.wpm+' words a minute at '+x.hz+' Hz.':'');
-    if($('note').textContent!==n)$('note').textContent=n;
+    note('recv','Listening.'+(x.words.length?' About '+x.wpm+' words a minute at '+x.hz+' Hz.':' Hold the phone near the beeps.'));
   };
   c.createMediaStreamSource(stream).connect(node);node.connect(c.destination);
   stream.getTracks()[0].onended=()=>{if(ear===mine)deaf()};
-  $('mic').disabled=false;$('mic').textContent='Stop listening';
-  try{const l=await navigator.wakeLock?.request('screen');if(ear===mine)mic.lock=l;else l?.release()}catch(e){}
+  $('mic').disabled=false;label('mic','Stop listening');hold(mine);
 }
 async function watch(){
-  stop();deaf();
-  const me=job;
-  if(!navigator.mediaDevices?.getUserMedia){$('note').textContent='This browser has no camera access here.';return}
-  $('cam').disabled=true;$('note').textContent='Waiting for the camera…';
+  hush();deaf();freeTorch(true);
+  const me=rj;
+  if(!navigator.mediaDevices?.getUserMedia){note('recv','This browser has no camera access here.');return}
+  $('cam').disabled=true;note('recv','Waiting for the camera…');
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}})}
-  catch(e){
-    if(me!==job)return;
-    $('cam').disabled=false;
-    $('note').textContent=e.name==='NotFoundError'?'No camera was found.':"The camera is blocked. Allow it for this site in your phone or browser settings. Inside the Claude phone app it isn't available, so use the Home Screen version there.";
-    return;
-  }
-  if(me!==job){stream.getTracks().forEach(t=>t.stop());return}
-  const v=$('vid'),track=stream.getVideoTracks()[0],cv=document.createElement('canvas'),S=40,g=cv.getContext('2d',{willReadFrequently:true});
-  cv.width=cv.height=S;
+  catch(e){if(me===rj){$('cam').disabled=false;note('recv',e.name==='NotFoundError'?'No camera was found.':BLOCK('camera'))}return}
+  if(me!==rj){stream.getTracks().forEach(t=>t.stop());return}
+  const v=$('vid'),track=stream.getVideoTracks()[0],cv=document.createElement('canvas'),N=40,g=cv.getContext('2d',{willReadFrequently:true});
+  cv.width=cv.height=N;
   const mine=ear=new Eye();mic={stream,lock:null};
   track.onended=()=>{if(ear===mine)deaf()};
-  $('view').hidden=false;v.srcObject=stream;
-  $('cam').disabled=false;$('cam').textContent='Stop watching';
+  $('view').hidden=false;v.srcObject=stream;$('cam').disabled=false;label('cam','Stop watching');
   const z=track.getCapabilities?.().zoom;
   $('zoomer').hidden=!(z&&z.max>z.min);
   if(z){const e=$('zoom');e.min=z.min;e.max=Math.min(z.max,10);e.step=.1;e.value=track.getSettings().zoom||1;e.oninput=()=>track.applyConstraints({advanced:[{zoom:+e.value}]}).catch(()=>{})}
   try{await v.play()}catch(e){}
   if(ear!==mine)return;
-  let k=0;
-  const lum=new Uint8Array(S*S),ring=$('view').querySelector('b');
+  hold(mine);
+  let k=0;const lum=new Uint8Array(N*N),ring=$('view').querySelector('b');
   const next=()=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(frame):requestAnimationFrame(n=>frame(n,{}));
   const frame=(now,meta)=>{
     if(ear!==mine)return;
     if(v.videoWidth){
       // Read only the part of the picture inside the circle, then its brightest spot
       const c=ring.offsetWidth/Math.max(v.clientWidth/v.videoWidth,v.clientHeight/v.videoHeight);
-      g.drawImage(v,(v.videoWidth-c)/2,(v.videoHeight-c)/2,c,c,0,0,S,S);
-      const d=g.getImageData(0,0,S,S).data;
+      g.drawImage(v,(v.videoWidth-c)/2,(v.videoHeight-c)/2,c,c,0,0,N,N);
+      const d=g.getImageData(0,0,N,N).data;
       for(let i=0;i<lum.length;i++)lum[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;
       lum.sort();let sum=0;for(let i=lum.length-40;i<lum.length;i++)sum+=lum[i];
       mine.feed(sum/40,(meta.captureTime||now)/1000);
-      lamp(mine.on);ring.classList.toggle('lit',mine.on);
+      ring.classList.toggle('lit',mine.on);
       $('meter').firstChild.style.transform='scaleX('+mine.level/255+')';
-      if(++k%4===0){
-        const x=showHeard(),n='Watching. Keep the light inside the circle.'+(x.words.length?' About '+x.wpm+' words a minute.':'');
-        if($('note').textContent!==n)$('note').textContent=n;
-      }
+      if(++k%4===0){const x=showHeard();note('recv','Watching. Keep the light inside the circle.'+(x.words.length?' About '+x.wpm+' words a minute.':''))}
     }
     next();
   };
   next();
-  try{const l=await navigator.wakeLock?.request('screen');if(ear===mine)mic.lock=l;else l?.release()}catch(e){}
-}
-function locate(){
-  if(!navigator.geolocation){$('note').textContent='This browser has no location access here.';return}
-  const b=$('loc');b.disabled=true;$('note').textContent='Finding you. This can take up to a minute with no service.';
-  let best=null,over=false,wait=0;
-  const end=msg=>{
-    if(over)return;over=true;
-    navigator.geolocation.clearWatch(id);clearTimeout(wait);clearTimeout(limit);b.disabled=false;
-    if(!best){$('note').textContent=msg;return}
-    const {latitude:a,longitude:o,accuracy:m}=best,e=$('msg');
-    const at=(a<0?'S':'N')+Math.abs(a).toFixed(4)+' '+(o<0?'W':'E')+Math.abs(o).toFixed(4);
-    // Swap an older position for the new one, and keep the rest of the message
-    const old=e.value.replace(/\s*[NS]\d{1,2}\.\d{4} [EW]\d{1,3}\.\d{4}/g,'').trim();
-    const full=(old&&old!==e.defaultValue.trim()?old+' ':'')+at;
-    if(full.length>600){$('note').textContent='The message is too long to add your location.';return}
-    e.value=full;e.dispatchEvent(new Event('input',{bubbles:true}));
-    $('note').textContent='Location added, good to about '+Math.max(10,Math.round(m))+' metres.'+(m>100?' That is rough, so try again with a clear view of the sky.':'');
-  };
-  const limit=setTimeout(()=>end("Couldn't get a position. Try again with a clear view of the sky."),60000);
-  const id=navigator.geolocation.watchPosition(p=>{
-    if(!best||p.coords.accuracy<best.accuracy)best=p.coords;
-    if(best.accuracy<=12)setTimeout(end);
-    else wait=wait||setTimeout(end,15000);
-  },e=>{if(e.code===1)setTimeout(()=>end("Location is blocked. Allow it in your phone settings. It isn't available inside Claude, so use the Home Screen version."))},{enableHighAccuracy:true,maximumAge:0,timeout:60000});
 }
 async function openFile(f){
-  stop();deaf();
-  const me=job;$('note').textContent='Reading the recording…';
+  hush();deaf();
+  const me=rj;note('recv','Reading the recording…');
   try{
     const c=new (window.AudioContext||window.webkitAudioContext)(),a=await c.decodeAudioData(await f.arrayBuffer());c.close();
-    if(me!==job)return;
+    if(me!==rj)return;
     const d=a.getChannelData(0),x=new Ear(a.sampleRate),n=a.sampleRate*5;
-    for(let i=0;i<d.length;i+=n){x.feed(d.subarray(i,i+n));await new Promise(r=>setTimeout(r));if(me!==job)return}
+    for(let i=0;i<d.length;i+=n){x.feed(d.subarray(i,i+n));await new Promise(r=>setTimeout(r));if(me!==rj)return}
     x.feed(new Float32Array(a.sampleRate/4));x.flush();
     const w=x.read().words;heard=[...heard,...w];showHeard();
-    $('note').textContent=w.length?'Recording translated.':'No Morse beeps found in that recording.';
-  }catch(e){if(me===job)$('note').textContent="That file couldn't be opened as sound."}
+    note('recv',w.length?'Recording translated.':'No Morse beeps found in that recording.');
+  }catch(e){if(me===rj)note('recv',"That file couldn't be opened as sound.")}
 }
-function side(h){
-  stop();deaf();hearing=h;
-  $('tsend').setAttribute('aria-pressed',!h);$('tear').setAttribute('aria-pressed',h);
-  $('send').hidden=h;$('ear').hidden=!h;$('set').hidden=h;$('strip').classList.toggle('hear',h);
-  $('note').textContent='';
-  if(h){shown='';showHeard()}else render();
-}
-async function copy(text){
-  if(!text)return;
-  try{await navigator.clipboard.writeText(text);$('note').textContent='Copied.'}
-  catch(e){getSelection().selectAllChildren($('plain'));$('note').textContent='Copy was blocked. The text is selected, so copy it by hand.'}
-}
-$('tsend').addEventListener('click',()=>side(false));
-$('tear').addEventListener('click',()=>side(true));
 $('mic').addEventListener('click',()=>mic&&mic.ctx?deaf():listen());
 $('cam').addEventListener('click',()=>mic&&!mic.ctx?deaf():watch());
-$('loc').addEventListener('click',locate);
 $('pick').addEventListener('click',()=>$('rec').click());
 $('rec').addEventListener('change',()=>{const f=$('rec').files[0];if(f)openFile(f);$('rec').value=''});
-$('copyt').addEventListener('click',()=>copy($('plain').textContent==='Nothing heard yet.'?'':$('plain').textContent));
+$('copyt').addEventListener('click',()=>copy($('gtape').hidden?'':$('got').textContent,'recv','got'));
 $('wipe').addEventListener('click',()=>{heard=[];if(ear)Object.assign(ear,{done:[],seg:[]});showHeard()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mic)deaf()});
-function labels(){$('wpmv').textContent=$('wpm').value+' words a minute';$('hzv').textContent=$('hz').value+' Hz'}
 
-$('msg').addEventListener('input',render);
-$('play').addEventListener('click',()=>playing&&$('play').textContent==='Stop'?stop():play(cur.words,true));
-$('clear').addEventListener('click',()=>{$('msg').value='';$('msg').dispatchEvent(new Event('input',{bubbles:true}));$('msg').focus()});
-$('copy').addEventListener('click',()=>copy(cur.words.length?$('plain').textContent:''));
-$('wpm').addEventListener('input',()=>{labels();stop()});
-$('hz').addEventListener('input',()=>{labels();if(osc)osc.frequency.value=$('hz').value});
-$('snd').addEventListener('change',stop);
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)$('lit').checked=false;
-$('chart').innerHTML=Object.entries(CODE).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)).map(([c,m])=>`<button data-c="${esc(c)}" aria-label="Hear ${esc(c)}">${esc(c)}${marks(m)}</button>`).join('');
-$('chart').addEventListener('click',e=>{const b=e.target.closest('button');if(b)play([[[b.dataset.c,CODE[b.dataset.c]]]],false)});
-labels();render();
+// ---- Train ----
+const LESSONS=['ET','AN','IM','SO','RK','DU','HV','LF','GW','PJ','BX','CY','QZ','12345','67890','.,?/'];
+const ORDER=[...LESSONS.join('')];
+const WORDS='TEE TEN NET ANT EAT TEA NEAT TENT ATE TAN MEET MEAT TEAM TIME ITEM MINE MAIN NAME MEAN TAME MAN MEN MINT ANIMAL SOS SO NO ON ONE SOON MOON STONE SOME MOST NOTES STATION MISSION MOTION SEASON MOUNTAIN ROAD ROCK TRUCK RIVER RAIN STORM MARK KEEP TREK SMOKE STREAM MORE DOWN UNDER SOUND ROUND TURN DIRT DUST DARK HOUND SHORE EARTH NORTH SOUTH THREE THIS THAT THE HAVE HOME HERE HEAR DRIVE OVER SEVEN LEFT LIFT LIGHT FIELD FALL HILL LOAD FULL LIFE TRAIL LOST FOUND WIND WATER WEST WOLF WAIT WALK WORK WHERE GATE GOLD GOOD NIGHT SIGNAL BRIDGE PLAN PEAK CAMP HELP STOP JUMP PIT COPY MAP BEAR BOX BUCKET BLAST EXIT NEXT COAL CREEK CLEAR CALL CODE CITY COME DAY VALLEY STAY READY KEY SKY QUIET QUICK ZONE ZERO CQ OK'.split(' ');
+T.les=Math.min(LESSONS.length-1,Math.max(0,T.les|0));
+const score=(c,k)=>T.st[c]?.[k]||0,known=()=>LESSONS.slice(0,T.les+1).join(''),list=s=>[...s].join(' ');
+function bump(c,k,ok){
+  const x=T.st[c]=T.st[c]||{h:0,s:0};
+  x[k]=ok?Math.min(5,(x[k]||0)+1):Math.max(0,(x[k]||0)-2);T.n++;
+  const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  if(!T.days.includes(day))T.days.push(day);
+  saveT();
 }
+function choose(k,last){
+  const pool=[...known()].filter(c=>c!==last),w=pool.map(c=>(6-score(c,k))*(LESSONS[T.les].includes(c)?2:1));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<pool.length;i++)if((r-=w[i])<0)return pool[i];
+  return pool[0];
+}
+let tab='hear',ask='',missed=false,open=false,taps=[],t0=0,held=false,timer=0;
+const press=on=>$('key').classList.toggle('down',on);
+const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
+const teach=text=>{clearTimeout(timer);emit([[...text].map(c=>[c,CODE[c]])],{unit:1.2/T.wpm,gap:T.gap,vol:.35,step:press,stopped:()=>press(false)})};
+const tell=(m,bad)=>{$('say').textContent=m;$('say').classList.toggle('bad',!!bad)};
+const face=(p,c)=>{$('prompt').textContent=p;$('code').innerHTML=c?marks(c):''};
+function offer(){
+  const y=tab==='hear'&&T.les<LESSONS.length-1&&[...LESSONS[T.les]].every(c=>score(c,'h')>=4);
+  $('next').hidden=!y;
+  if(y){$('next').textContent='Next lesson: '+list(LESSONS[T.les+1]);$('next').onclick=()=>setLesson(T.les+1)}
+}
+function askHear(){
+  ask=choose('h',ask);missed=false;open=true;face('?');tell('Which letter was that?');
+  all('#picks button').forEach(b=>b.className='');teach(ask);
+}
+function answer(c){
+  if(tab!=='hear')return;
+  if(!open){if(!ask)askHear();return}
+  const b=[...$('picks').children].find(x=>x.dataset.c===c);if(!b)return;
+  if(c===ask){
+    open=false;b.className='ok';face(ask,CODE[ask]);if(!missed)bump(ask,'h',true);
+    tell(missed?"That's the one.":'Right.');offer();later(askHear,missed?1300:900);
+  }else{
+    b.className='no';if(!missed)bump(ask,'h',false);
+    missed=true;face(ask,CODE[ask]);tell('You picked '+c+'. This is '+ask+'. Listen, then tap '+ask+'.',true);teach(ask);
+  }
+}
+function askSend(){
+  hush();ask=choose('s',ask);missed=false;open=true;taps=[];$('mine').innerHTML='';
+  const help=score(ask,'s')<2;face(ask,help?CODE[ask]:'');
+  tell(help?'Tap the key: short for a dot, hold for a dash.':'Send it from memory.');
+}
+function tDown(){
+  if(held||!open)return;
+  hush();clearTimeout(timer);held=true;t0=performance.now();toneOn();press(true);if(!taps.length)$('mine').innerHTML='';
+}
+function tUp(){
+  if(!held)return;
+  held=false;press(false);toneOff();
+  const d=performance.now()-t0;
+  if(d>15){taps.push(d);const i=document.createElement('i');i.style.width=Math.min(90,Math.max(8,d/T.unit*13))+'px';$('mine').append(i)}
+  if(taps.length)later(judge,Math.max(650,T.unit*4));
+}
+function judge(){
+  if(tab!=='send'||!taps.length)return;
+  const d=taps,lo=Math.min(...d),hi=Math.max(...d),cutAt=hi/lo>=1.8?Math.sqrt(lo*hi):2*T.unit,got=d.map(x=>x>cutAt?'-':'.').join(''),want=CODE[ask];taps=[];
+  if(got===want){
+    open=false;
+    const beats=[...want].reduce((n,x)=>n+(x==='-'?3:1),0),u=d.reduce((a,b)=>a+b,0)/beats;
+    T.unit=Math.min(300,Math.max(50,T.unit*.7+u*.3));
+    const a=d.filter((_,i)=>want[i]==='.'),b=d.filter((_,i)=>want[i]==='-'),r=a.length&&b.length?mean(b)/mean(a):3;
+    if(!missed)bump(ask,'s',true);
+    face(ask,want);tell(r<2.2?'Right letter. Hold the dashes a bit longer.':r>5?'Right letter. The dashes can be shorter.':"Clean. That's "+ask+'.');
+    later(askSend,1200);
+  }else{
+    if(!missed)bump(ask,'s',false);
+    missed=true;face(ask,want);
+    tell('That came out as '+(BACK[got]||'no known letter')+' ('+got.length+(got.length===1?' beep':' beeps')+'). Hear it, then try again.',true);teach(ask);
+  }
+}
+function askWord(){
+  const k=known(),pool=WORDS.filter(w=>w!==ask&&[...w].every(c=>k.includes(c)));
+  $('next').hidden=true;$('word').value='';
+  if(pool.length<4){hush();open=false;ask='';$('form').hidden=true;face('');tell('Words open up at lesson 2, once you know A and N.');return}
+  $('form').hidden=false;
+  const fresh=pool.filter(w=>[...w].some(c=>LESSONS[T.les].includes(c))),p=fresh.length&&Math.random()<.6?fresh:pool;
+  ask=p[Math.floor(Math.random()*p.length)];open=true;missed=false;
+  face('?');tell('Type the word. Tap the key to hear it again.');teach(ask);
+}
+function checkWord(){
+  if(!ask)return;
+  if(!open){askWord();return}
+  const v=$('word').value.trim().toUpperCase();
+  if(!v){teach(ask);return}
+  if(v===ask){
+    open=false;face(ask);tell(missed?'Got it.':'Right, first try.');
+    if(!missed)[...new Set(ask)].forEach(c=>bump(c,'h',true));
+    later(askWord,1300);
+  }else if(!missed){missed=true;tell('Not quite. Listen once more.',true);teach(ask)}
+  else{open=false;face(ask);tell('It was '+ask+'. You typed '+v+'.',true);teach(ask);$('next').hidden=false;$('next').textContent='Next word';$('next').onclick=askWord}
+}
+function progress(){
+  const a=ORDER.filter(c=>score(c,'h')>=4).length,d=T.days.length;
+  $('sum').textContent=a+' of '+ORDER.length+' learned by ear'+(d?', '+d+(d===1?' day':' days')+' practised':'');
+  $('grid').innerHTML=ORDER.map(c=>`<button data-c="${c}" class="${known().includes(c)?'':'off'}" aria-label="${c}: hearing ${score(c,'h')} of 5, sending ${score(c,'s')} of 5"><b>${c}${marks(CODE[c])}</b><div class="bar"><i style="width:${score(c,'h')*20}%"></i></div><div class="bar"><i style="width:${score(c,'s')*20}%"></i></div></button>`).join('');
+}
+function drill(t){
+  hush();clearTimeout(timer);held=false;tab=t;open=false;ask='';taps=[];$('mine').innerHTML='';pressed('ttabs','t',t);
+  const p=t==='prog';
+  $('tprog').hidden=!p;$('stage').hidden=p;$('less').hidden=p;$('stage').classList.toggle('sending',t==='send');
+  $('picks').hidden=t!=='hear';$('form').hidden=true;$('next').hidden=true;$('lesson').value=T.les;
+  $('fresh').innerHTML=[...LESSONS[T.les]].map(c=>`<button data-c="${c}" aria-label="Hear ${c}">${c}${marks(CODE[c])}</button>`).join('');
+  $('picks').innerHTML=[...known()].map(c=>`<button data-c="${c}">${c}</button>`).join('');
+  if(p)progress();
+  else if(t==='send')askSend();
+  else{face('');tell(t==='hear'?'Tap the new letters above to learn their sound, then tap the key to start.':'Tap the key to hear a word.');if(t==='hear')offer()}
+}
+function setLesson(n){T.les=n;saveT();drill(tab)}
+$('lesson').innerHTML=LESSONS.map((l,i)=>`<option value="${i}">Lesson ${i+1}: ${list(l)}</option>`).join('');
+$('lesson').addEventListener('change',()=>setLesson(+$('lesson').value));
+$('ttabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drill(b.dataset.t)});
+$('fresh').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(tab==='send'){taps=[];teach(b.dataset.c);return}
+  // Looking up a letter pauses the question, so the answer isn't given away
+  open=false;ask='';$('next').hidden=true;$('form').hidden=true;all('#picks button').forEach(x=>x.className='');
+  face(b.dataset.c,CODE[b.dataset.c]);tell("Tap the key when you're ready.");teach(b.dataset.c);offer();
+});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)teach(b.dataset.c)});
+$('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(b.dataset.c)});
+const again=()=>{if(ask&&open)teach(ask);else tab==='hear'?askHear():askWord()};
+$('key').addEventListener('click',()=>{if(tab!=='send')again()});
+bindKey($('key'),()=>tab==='send',tDown,tUp);
+$('form').addEventListener('submit',e=>{e.preventDefault();checkWord()});
+
+// ---- Settings ----
+const RANGE={wpm:[S,'wpm',v=>v+' words a minute'],hz:[S,'hz',v=>v+' Hz'],twpm:[T,'wpm',v=>v+' words a minute'],gap:[T,'gap',v=>v===1?'normal':v+'× normal']};
+for(const i in RANGE){
+  const [o,k,f]=RANGE[i],show=()=>$(i+'v').textContent=f(o[k]);
+  $(i).value=o[k];show();
+  $(i).addEventListener('input',()=>{o[k]=+$(i).value;show();o===S?save():saveT()});
+}
+$('rep').checked=S.rep;$('rep').addEventListener('change',()=>{S.rep=$('rep').checked;save()});
+$('ttest').addEventListener('click',async()=>{
+  note('set','Trying the flashlight…');
+  const t=await getTorch();
+  if(!t){note('set',"This phone or browser won't let the app use the flashlight. Messages will flash the screen instead.");return}
+  for(let i=0;i<3;i++){torch(true);await new Promise(r=>setTimeout(r,500));torch(false);await new Promise(r=>setTimeout(r,500))}
+  save();freeTorch();
+  note('set','The light should have blinked 3 times. If it did, choose Flash on the Send page. If it stayed dark, use Screen.');
+});
+let sure=false;
+$('treset').addEventListener('click',()=>{
+  const l=t=>label('treset',t);
+  if(!sure){sure=true;l('Tap again to erase it for good');setTimeout(()=>{sure=false;l('Erase training progress')},4000);return}
+  sure=false;Object.assign(T,{les:0,st:{},days:[],n:0});saveT();l('Training progress erased');
+});
+
+// ---- Pages ----
+function page(p){
+  hush();deaf();kUp();tUp();clearTimeout(timer);job++;if(tk||tkWait)freeTorch(true);
+  S.page=p;save();
+  for(const x of['send','recv','train','set'])$('p-'+x).hidden=x!==p;
+  all('#nav button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(p==='send'){$('play').textContent='Send';handLight()}
+  if(p==='train')drill(tab);
+  if(p==='set')note('set','');
+  scrollTo(0,0);
+}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)page(b.dataset.p)});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||sosOn)return;
+  const kp=S.page==='send'&&how==='key',tr=S.page==='train';
+  if(e.key===' '&&(kp||tr&&(tab==='send'||tab==='hear'))){
+    e.preventDefault();if(e.repeat)return;
+    if(kp)kDown();else if(tab==='send')tDown();else again();
+  }else if(tr&&tab==='hear'&&e.key.length===1&&!e.repeat&&ask)answer(e.key.toUpperCase());
+});
+document.addEventListener('keyup',e=>{if(e.key===' '){kUp();tUp()}});
+addEventListener('blur',()=>{kUp();tUp()});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){if(S.page==='send')handLight();return}
+  kUp();tUp();if(sosOn)endSos();hush();deaf();freeTorch(true);
+});
+$('msg').value=S.msg;$('snd').checked=S.snd;pressed('light','v',S.light);
+render();drawQuick(false);drawKey();showHeard();side('type');
+page(['send','recv','train','set'].includes(S.page)?S.page:'send');
+}
+
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
